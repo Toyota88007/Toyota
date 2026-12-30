@@ -1026,6 +1026,13 @@
     let countdownInterval = null;
     let autoClaimBusy = false;
 
+    function normalizePhone(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (digits.startsWith('880') && digits.length > 10) digits = digits.slice(3);
+      if (digits.startsWith('0') && digits.length === 11) digits = digits.slice(1);
+      return digits;
+    }
+
     function dbUrlWithAuth(path) {
       const base = `${DB_URL}/${path}.json`;
       if (adminIdToken) return `${base}?auth=${encodeURIComponent(adminIdToken)}`;
@@ -1090,13 +1097,14 @@
 
     function sendAutoOtp() {
       const phone = (document.getElementById('suPhone').value || '').trim();
-      if (!phone || phone.length < 10) {
+      const normPhone = normalizePhone(phone);
+      if (!normPhone || normPhone.length < 10) {
         return showToast('আগে সঠিক ফোন নম্বর দিন!');
       }
 
-      const otp = generateUniqueSixDigitOtp(phone);
+      const otp = generateUniqueSixDigitOtp(normPhone);
       generatedSignupOtp = otp;
-      generatedOtpPhone = phone;
+      generatedOtpPhone = normPhone;
       generatedOtpExpiresAt = Date.now() + 3 * 60 * 1000;
 
       document.getElementById('suOtp').value = otp;
@@ -1167,13 +1175,14 @@
     async function handleSignup() {
       const name = document.getElementById('suName').value.trim();
       const phone = document.getElementById('suPhone').value.trim();
+      const normPhone = normalizePhone(phone);
       const otpInput = (document.getElementById('suOtp').value || '').trim();
       const pass = document.getElementById('suPass').value;
       const pass2 = document.getElementById('suPass2').value;
       const referredBy = document.getElementById('suRef').value.trim();
 
-      if (!name || !phone || !pass) return showToast('সব তথ্য পূরণ করুন');
-      if (!generatedSignupOtp || otpInput !== generatedSignupOtp || phone !== generatedOtpPhone) {
+      if (!name || !normPhone || normPhone.length < 10 || !pass) return showToast('সব তথ্য সঠিকভাবে পূরণ করুন');
+      if (!generatedSignupOtp || otpInput !== generatedSignupOtp || normPhone !== generatedOtpPhone) {
         return showToast('আগে Send বাটনে চাপ দিয়ে সঠিক OTP নিন!');
       }
       if (Date.now() > generatedOtpExpiresAt) {
@@ -1182,14 +1191,19 @@
       if (pass !== pass2) return showToast('পাসওয়ার্ড মেলেনি!');
 
       const existing = await dbGet('users');
-      if (existing && Object.values(existing).find(u => u.phone === phone)) {
+      if (existing && Object.values(existing).find(u => normalizePhone(u.phone) === normPhone)) {
+        return showToast('এই নম্বর দিয়ে আগেই একাউন্ট খোলা হয়েছে!');
+      }
+
+      const existingIndex = await dbGet(`phoneIndex/${normPhone}`);
+      if (existingIndex) {
         return showToast('এই নম্বর দিয়ে আগেই একাউন্ট খোলা হয়েছে!');
       }
 
       const uid = String(Math.floor(100000 + Math.random() * 900000));
       const refCode = 'TY' + uid.slice(-4);
       const newUser = {
-        uid, name, phone, pass, refCode,
+        uid, name, phone: normPhone, pass, refCode,
         referredBy: referredBy || null,
         rechargeWallet: 0, balance: 100, totalEarnings: 100,
         teamIncome: 0, today: 0, yesterday: 0, frozen: false,
@@ -1198,6 +1212,7 @@
 
       const res = await dbSet(`users/${uid}`, newUser);
       if (!res.ok) return showToast('Database Rules ব্লক করেছে (Backend/Auth প্রয়োজন)');
+      await dbSet(`phoneIndex/${normPhone}`, uid);
 
       usedSignupOtps.add(generatedSignupOtp);
       generatedSignupOtp = "";
@@ -1206,7 +1221,7 @@
       document.getElementById('suOtp').value = "";
       document.getElementById('otpStatusText').textContent = "";
 
-      await writeAuditLog(uid, 'SIGNUP', `Bonus 100 for ${phone}`);
+      await writeAuditLog(uid, 'SIGNUP', `Bonus 100 for ${normPhone}`);
       currentUser = newUser;
       localStorage.setItem(SESSION_KEY, uid);
       showToast('অভিনন্দন! সাইন আপ বোনাস ৳100 পেয়েছেন।');
@@ -1237,8 +1252,10 @@
         return;
       }
 
+      const normKey = normalizePhone(userKey);
       const allUsers = (await dbGet('users')) || {};
-      const u = Object.values(allUsers).find(x => x.phone === userKey && x.pass === pass);
+      const matched = Object.values(allUsers).filter(x => normalizePhone(x.phone) === normKey && x.pass === pass);
+      const u = matched.find(x => !x.frozen) || matched[0];
       if (!u) return showToast('নম্বর বা পাসওয়ার্ড ভুল!');
       if (u.frozen) return showToast('আপনার একাউন্টটি ফ্রিজ করা হয়েছে!');
       currentUser = u;
@@ -1833,7 +1850,8 @@
 
     function findUserToEdit() {
       const key = document.getElementById('searchUserKey').value.trim();
-      const u = Object.values(users).find(x => x.phone === key || x.uid === key);
+      const normKey = normalizePhone(key);
+      const u = Object.values(users).find(x => x.phone === key || normalizePhone(x.phone) === normKey || x.uid === key);
       if (!u) return showToast('ইউজার পাওয়া যায়নি');
       document.getElementById('editUserBox').style.display = 'block';
       document.getElementById('editUid').value = u.uid; document.getElementById('editPhone').value = u.phone;
@@ -1842,7 +1860,9 @@
     }
     async function saveEditedUser() {
       const uid = document.getElementById('editUid').value;
-      const updates = { phone: document.getElementById('editPhone').value.trim(), pass: document.getElementById('editPass').value.trim(), balance: Number(document.getElementById('editBalance').value), frozen: document.getElementById('editFrozen').value === 'true' };
+      const rawPhone = document.getElementById('editPhone').value.trim();
+      const normPhone = normalizePhone(rawPhone) || rawPhone;
+      const updates = { phone: normPhone, pass: document.getElementById('editPass').value.trim(), balance: Number(document.getElementById('editBalance').value), frozen: document.getElementById('editFrozen').value === 'true' };
       await dbUpdate(`users/${uid}`, updates); Object.assign(users[uid], updates);
       showToast('ইউজারের তথ্য আপডেট হয়েছে!'); renderAdmin();
     }
