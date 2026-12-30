@@ -11,6 +11,7 @@
       --primary-dark: #4c1d95;
       --primary-light: #f3e8ff;
       --accent: #7c3aed;
+      --page-bg: #f5f3ff;
       --white: #ffffff;
       --dark: #0f172a;
       --muted: #64748b;
@@ -24,7 +25,7 @@
 
     body {
       min-height: 100vh;
-      background-color: #f5f3ff;
+      background-color: var(--page-bg);
       background-image: var(--bg-image);
       background-size: cover;
       background-position: center;
@@ -32,13 +33,13 @@
       color: var(--dark);
       padding-bottom: 78px;
     }
-    body.no-bg { background-image: none !important; background-color: #f5f3ff !important; }
+    body.no-bg { background-image: none !important; background-color: var(--page-bg) !important; }
     body.auth-mode { padding-bottom: 0; }
 
     /* 1% - 100% LOADING SCREEN */
     #loaderScreen {
       position: fixed; inset: 0; z-index: 9999;
-      background: linear-gradient(160deg, #3b0764 0%, #6d28d9 55%, #4c1d95 100%);
+      background: linear-gradient(160deg, #3b0764 0%, var(--primary) 55%, var(--primary-dark) 100%);
       display: flex; flex-direction: column; justify-content: center; align-items: center;
       color: #ffffff; padding: 24px; text-align: center;
     }
@@ -68,11 +69,11 @@
     /* AUTH SCREEN */
     #authScreen {
       min-height: 100vh;
-      background: linear-gradient(160deg, #4c1d95 0%, #6d28d9 45%, #f3e8ff 100%);
+      background: linear-gradient(160deg, var(--primary-dark) 0%, var(--primary) 45%, var(--primary-light) 100%);
       display: none; justify-content: center; align-items: flex-start; padding: 18px 14px;
     }
     .auth-card { width: 100%; max-width: 440px; background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,0.18); }
-    .auth-top { background: #4c1d95; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .auth-top { background: var(--primary-dark); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
     .auth-brand { font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
     .lang-pill { background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; }
 
@@ -87,27 +88,27 @@
     .auth-hero p { font-size: 0.82rem; font-weight: 600; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
 
     .bonus-banner {
-      margin: 0 14px 14px; background: linear-gradient(135deg, #f3e8ff, #ede9fe);
+      margin: 0 14px 14px; background: linear-gradient(135deg, var(--primary-light), #ede9fe);
       border: 1px solid #c4b5fd; border-radius: 14px; padding: 12px 16px;
       display: flex; justify-content: space-between; align-items: center;
     }
     .bonus-banner span { font-size: 0.82rem; color: #5b21b6; font-weight: 700; display: block; }
-    .bonus-banner strong { font-size: 1.6rem; color: #4c1d95; }
-    .bonus-banner i { font-size: 2.2rem; color: #7c3aed; }
+    .bonus-banner strong { font-size: 1.6rem; color: var(--primary-dark); }
+    .bonus-banner i { font-size: 2.2rem; color: var(--accent); }
     .auth-form { padding: 0 16px 20px; }
     .auth-label { font-size: 0.8rem; font-weight: 700; color: #1e293b; margin-bottom: 4px; display: block; }
     .auth-input-wrap { position: relative; display: flex; align-items: center; margin-bottom: 12px; }
     .auth-input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #2e1065; color: #fff; font-size: 0.9rem; outline: none; }
     .auth-input::placeholder { color: #ddd6fe; }
     .eye-btn { position: absolute; right: 12px; color: #ddd6fe; cursor: pointer; }
-    .ref-badge { position: absolute; right: 8px; background: #7c3aed; color: #fff; font-size: 0.7rem; padding: 3px 8px; border-radius: 12px; font-weight: 700; }
+    .ref-badge { position: absolute; right: 8px; background: var(--accent); color: #fff; font-size: 0.7rem; padding: 3px 8px; border-radius: 12px; font-weight: 700; }
     .auth-switch { text-align: center; margin-top: 12px; font-size: 0.85rem; color: #475569; }
     .auth-switch a { color: var(--primary); font-weight: 800; cursor: pointer; text-decoration: none; }
 
     /* MAIN APP */
     #mainApp { display: none; }
     .topbar {
-      position: sticky; top: 0; z-index: 50; background: rgba(109, 40, 217, 0.96);
+      position: sticky; top: 0; z-index: 50; background: var(--primary);
       backdrop-filter: blur(8px); color: #fff; padding: 12px 16px;
       display: flex; justify-content: space-between; align-items: center;
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
@@ -138,7 +139,7 @@
     .quick-item { cursor: pointer; font-size: 0.72rem; display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .quick-icon { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
 
-    .salary-card { background: linear-gradient(180deg, #6d28d9, #4c1d95); color: #fff; border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
+    .salary-card { background: linear-gradient(180deg, var(--primary), var(--primary-dark)); color: #fff; border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
     .salary-tabs { display: grid; grid-template-columns: 1fr 1fr; background: rgba(0,0,0,0.35); }
     .salary-tab { padding: 10px; text-align: center; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
     .salary-tab.active { background: var(--primary); text-decoration: underline; }
@@ -168,7 +169,7 @@
     .mp-summary-row { display: flex; justify-content: space-between; font-weight: 700; }
     .mp-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .mp-tab { background: #fff; color: #334155; border: none; border-radius: 24px; padding: 10px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-    .mp-tab.active { background: #7c3aed; color: #fff; }
+    .mp-tab.active { background: var(--accent); color: #fff; }
     .mp-card { background: #fff; border-radius: 16px; padding: 12px; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
     .mp-card-top { display: flex; gap: 12px; }
     .mp-thumb { width: 102px; height: 102px; border-radius: 12px; overflow: hidden; flex-shrink: 0; background: #e2e8f0; }
@@ -176,7 +177,7 @@
     .mp-stats { flex: 1; font-size: 0.82rem; display: flex; flex-direction: column; justify-content: space-between; }
     .mp-stat-row { display: flex; justify-content: space-between; color: #334155; margin-bottom: 3px; }
     .mp-stat-row strong { color: #0f172a; }
-    .mp-claim-btn { width: 100%; margin-top: 8px; padding: 10px; border: none; border-radius: 24px; font-weight: 700; font-size: 0.9rem; cursor: pointer; background: #7c3aed; color: #fff; font-variant-numeric: tabular-nums; }
+    .mp-claim-btn { width: 100%; margin-top: 8px; padding: 10px; border: none; border-radius: 24px; font-weight: 700; font-size: 0.9rem; cursor: pointer; background: var(--accent); color: #fff; font-variant-numeric: tabular-nums; }
     .mp-claim-btn:disabled { background: #9ca3af; cursor: not-allowed; }
     .mp-empty { text-align: center; color: #fff; font-weight: 700; padding: 24px; text-shadow: 0 2px 6px rgba(0,0,0,0.75); }
 
@@ -194,7 +195,7 @@
     .me-action-btn { cursor: pointer; font-size: 0.78rem; font-weight: 700; }
     .me-circle { width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 5px; font-size: 1.15rem; }
     .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .wallet-box { background: linear-gradient(135deg, #6d28d9, #7c3aed); color: #fff; border-radius: 12px; padding: 12px; text-align: center; }
+    .wallet-box { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border-radius: 12px; padding: 12px; text-align: center; }
     .wallet-box span { font-size: 0.75rem; opacity: 0.9; display: block; margin-bottom: 4px; }
     .wallet-box strong { font-size: 1.15rem; }
     .menu-list { background: var(--primary); border-radius: 14px; overflow: hidden; }
@@ -213,7 +214,7 @@
     .wh-title-wrap { display: flex; align-items: center; gap: 10px; }
     .wh-icon-badge {
       width: 40px; height: 40px; border-radius: 13px;
-      background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #ffffff;
+      background: linear-gradient(135deg, #8b5cf6, var(--primary)); color: #ffffff;
       display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
     }
     .wh-title { font-size: 1.18rem; font-weight: 800; color: #ffffff; line-height: 1.15; }
@@ -236,11 +237,11 @@
       border: 1px solid rgba(221, 214, 254, 0.25); background: rgba(46, 16, 101, 0.55);
       color: #ede9fe; font-size: 0.74rem; font-weight: 700; cursor: pointer;
     }
-    .wh-filter-btn.active { background: #ffffff; color: #4c1d95; border-color: #ffffff; }
+    .wh-filter-btn.active { background: #ffffff; color: var(--primary-dark); border-color: #ffffff; }
     .wh-list { display: flex; flex-direction: column; gap: 10px; max-height: 430px; overflow-y: auto; padding-right: 2px; }
     .wh-item {
       background: rgba(255, 255, 255, 0.97); color: #0f172a;
-      border-radius: 16px; padding: 13px 14px; border-left: 5px solid #7c3aed;
+      border-radius: 16px; padding: 13px 14px; border-left: 5px solid var(--accent);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
     }
     .wh-item.status-pending { border-left-color: #f59e0b; }
@@ -249,7 +250,7 @@
     .wh-method-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
       border-radius: 999px; font-size: 0.75rem; font-weight: 800;
-      background: #f3e8ff; color: #4c1d95;
+      background: var(--primary-light); color: var(--primary-dark);
     }
     .wh-method-pill.bkash { background: #fdf2f8; color: #be185d; }
     .wh-method-pill.nagad { background: #fff7ed; color: #c2410c; }
@@ -264,7 +265,7 @@
       display: flex; justify-content: space-between; align-items: center; font-size: 0.73rem; color: #64748b;
     }
     .wh-copy-btn {
-      border: 1px solid #ddd6fe; background: #f5f3ff; color: #4c1d95;
+      border: 1px solid #ddd6fe; background: var(--page-bg); color: var(--primary-dark);
       border-radius: 8px; padding: 3px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
     }
     .wh-empty {
@@ -287,7 +288,7 @@
     }
     .gc-card {
       width: 100%; max-width: 410px;
-      background: linear-gradient(165deg, #5b21b6 0%, #6d28d9 58%, #3b0764 100%);
+      background: linear-gradient(165deg, #5b21b6 0%, var(--primary) 58%, #3b0764 100%);
       color: #f5f3ff; border-radius: 24px; padding: 20px 18px;
       border: 1.5px solid rgba(221, 214, 254, 0.42);
       box-shadow: 0 22px 52px rgba(59, 7, 100, 0.58);
@@ -322,7 +323,7 @@
     }
     .gc-submit {
       padding: 13px; border: none; border-radius: 14px;
-      background: #ffffff; color: #4c1d95; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+      background: #ffffff; color: var(--primary-dark); font-weight: 800; font-size: 0.95rem; cursor: pointer;
     }
 
     /* DEPOSIT */
@@ -332,23 +333,23 @@
     .dep-presets button { padding: 7px 4px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .dep-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .dep-tab { background: #fff; border: 2px solid #e2e8f0; border-radius: 14px; padding: 12px; font-weight: 800; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .dep-tab.active { border-color: #6d28d9; background: #f5f3ff; color: #0f172a; }
+    .dep-tab.active { border-color: var(--primary); background: var(--page-bg); color: #0f172a; }
     .badge-bkash { background: #e2136e; color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; }
     .badge-nagad { background: #f97316; color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; }
     .dep-steps { border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
     .dep-step { padding: 13px 14px; border-bottom: 1px solid #eef2f7; display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; color: #0f172a; }
     .dep-step:last-child { border-bottom: none; }
-    .blue-text { color: #6d28d9; }
+    .blue-text { color: var(--primary); }
     .copy-pill { border: 1px solid #cbd5e1; background: #fff; color: #1e293b; padding: 5px 12px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .trx-label { font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
     .trx-label span { color: #ef4444; }
     .trx-input { border: 2px solid #c4b5fd !important; border-radius: 14px !important; padding: 14px !important; font-size: 1rem !important; }
-    .submit-blue-btn { width: 100%; border: none; border-radius: 16px; padding: 15px; background: linear-gradient(180deg, #7c3aed, #5b21b6); color: #fff; font-size: 1.05rem; font-weight: 800; cursor: pointer; box-shadow: 0 8px 18px rgba(109,40,217,0.25); }
+    .submit-blue-btn { width: 100%; border: none; border-radius: 16px; padding: 15px; background: linear-gradient(180deg, var(--accent), #5b21b6); color: #fff; font-size: 1.05rem; font-weight: 800; cursor: pointer; box-shadow: 0 8px 18px rgba(109,40,217,0.25); }
 
     /* WITHDRAW SHEET - PURPLE THEME */
     .wd-sheet {
       max-width: 440px; margin: 4px auto 12px;
-      background: linear-gradient(170deg, #5b21b6 0%, #4c1d95 100%);
+      background: linear-gradient(170deg, #5b21b6 0%, var(--primary-dark) 100%);
       color: #f5f3ff; border-radius: 24px; padding: 20px 18px 22px;
       border: 1.5px solid rgba(221, 214, 254, 0.35);
       box-shadow: 0 18px 42px rgba(59, 7, 100, 0.45);
@@ -391,7 +392,7 @@
     .wd-net-val { color: #ddd6fe; font-weight: 800; }
     .wd-submit-btn {
       width: 100%; padding: 15px; border: none; border-radius: 16px;
-      background: #ffffff; color: #4c1d95; font-size: 1.04rem; font-weight: 800; cursor: pointer;
+      background: #ffffff; color: var(--primary-dark); font-size: 1.04rem; font-weight: 800; cursor: pointer;
     }
 
     /* WELCOME NOTICE MODAL */
@@ -402,7 +403,7 @@
     }
     .notice-card {
       width: 100%; max-width: 420px;
-      background: linear-gradient(165deg, #5b21b6 0%, #6d28d9 58%, #3b0764 100%);
+      background: linear-gradient(165deg, #5b21b6 0%, var(--primary) 58%, #3b0764 100%);
       color: #f5f3ff; border-radius: 22px; padding: 20px;
       border: 1.5px solid rgba(221, 214, 254, 0.45);
       box-shadow: 0 20px 50px rgba(59, 7, 100, 0.55);
@@ -418,8 +419,13 @@
     .notice-body { font-size: 0.9rem; line-height: 1.65; color: #f5f3ff; white-space: pre-line; margin-bottom: 16px; max-height: 300px; overflow-y: auto; }
     .notice-btn-tg {
       display: block; width: 100%; text-align: center; text-decoration: none;
-      background: #ffffff; color: #4c1d95; font-weight: 800; font-size: 0.95rem;
+      background: #ffffff; color: var(--primary-dark); font-weight: 800; font-size: 0.95rem;
       padding: 13px; border-radius: 14px; margin-bottom: 10px;
+    }
+    .notice-btn-tg-group {
+      display: block; width: 100%; text-align: center; text-decoration: none;
+      background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.45);
+      font-weight: 800; font-size: 0.95rem; padding: 13px; border-radius: 14px; margin-bottom: 10px;
     }
     .notice-btn-wa {
       display: block; width: 100%; text-align: center; text-decoration: none;
@@ -428,6 +434,7 @@
     }
 
     input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 10px; font-size: 0.9rem; }
+    input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
     label { font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 4px; color: #334155; }
 
     .bottom-nav {
@@ -444,13 +451,13 @@
     .admin-layout { display: flex; min-height: 100vh; }
     .admin-sidebar { width: 68px; background: #0f172a; color: #fff; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0; }
     .admin-side-btn { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #94a3b8; font-size: 1.1rem; }
-    .admin-side-btn.active { background: #6d28d9; color: #fff; }
+    .admin-side-btn.active { background: var(--primary); color: #fff; }
     .admin-main { flex: 1; padding: 14px; overflow-x: hidden; }
     .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .stat-card { padding: 14px; border-radius: 14px; color: #fff; }
-    .stat-blue { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+    .stat-blue { background: linear-gradient(135deg, var(--primary), var(--accent)); }
     .stat-green { background: linear-gradient(135deg, #5b21b6, #8b5cf6); }
-    .stat-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+    .stat-purple { background: linear-gradient(135deg, var(--accent), #a855f7); }
     .stat-orange { background: linear-gradient(135deg, #d97706, #f59e0b); }
     .stat-card h3 { font-size: 1.5rem; margin-top: 4px; }
     .table-wrap { overflow-x: auto; }
@@ -460,6 +467,11 @@
     .badge { padding: 2px 7px; border-radius: 10px; font-size: 0.68rem; font-weight: 700; }
     .badge-ok { background: #ede9fe; color: #5b21b6; }
     .badge-no { background: #fee2e2; color: #991b1b; }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .preset-btn { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .preset-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+    .theme-preview { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
 
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 0.82rem; z-index: 600; display: none; }
   </style>
@@ -508,6 +520,9 @@
       <div class="notice-body" id="noticeBody"></div>
       <a id="noticeTgLink" class="notice-btn-tg" href="https://t.me/+XUwiuE7Tw-0zMGI1" target="_blank" rel="noopener noreferrer">
         <i class="fa-brands fa-telegram"></i> Telegram Channel
+      </a>
+      <a id="noticeTgGroupLink" class="notice-btn-tg-group" href="https://t.me/+XUwiuE7Tw-0zMGI1" target="_blank" rel="noopener noreferrer">
+        <i class="fa-solid fa-users"></i> Telegram Group
       </a>
       <a id="noticeWaLink" class="notice-btn-wa" href="https://chat.whatsapp.com/KpJHPyN1t1uAgnH1nOlktP?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">
         <i class="fa-brands fa-whatsapp"></i> WhatsApp Group
@@ -649,7 +664,7 @@
 
         <div class="glass-card" style="text-align:center;">
           <div style="background:#0f172a; color:#fff; border-radius:12px; padding:34px 16px;">
-            <i class="fa-solid fa-circle-play" style="font-size:2.4rem; color:#7c3aed; margin-bottom:8px;"></i>
+            <i class="fa-solid fa-circle-play" style="font-size:2.4rem; color:var(--accent); margin-bottom:8px;"></i>
             <div style="font-size:0.9rem; font-weight:700;">Toyota Promo Video</div>
           </div>
         </div>
@@ -839,6 +854,7 @@
         <div class="admin-side-btn" onclick="showAdminTab('news', this)" title="Announcements"><i class="fa-solid fa-bullhorn"></i></div>
         <div class="admin-side-btn" onclick="showAdminTab('popup', this)" title="Popup Notice"><i class="fa-solid fa-window-restore"></i></div>
         <div class="admin-side-btn" onclick="showAdminTab('gift', this)" title="Gift Codes"><i class="fa-solid fa-gift"></i></div>
+        <div class="admin-side-btn" onclick="showAdminTab('theme', this)" title="Theme / Color Edit"><i class="fa-solid fa-palette"></i></div>
         <div class="admin-side-btn" onclick="logout()" style="margin-top:auto; background:#dc2626; color:#fff;"><i class="fa-solid fa-right-from-bracket"></i></div>
       </aside>
 
@@ -922,6 +938,7 @@
             <label>ঘোষণার শিরোনাম</label><input type="text" id="popupTitleInput" placeholder="ঘোষণা" />
             <label>ঘোষণার বিস্তারিত লেখা</label><textarea id="popupBodyInput" rows="6" placeholder="ইউজার লগইন করলে যে ঘোষণা দেখবে..."></textarea>
             <label>Telegram Channel Link</label><input type="text" id="popupTgInput" placeholder="https://t.me/..." />
+            <label>Telegram Group Link</label><input type="text" id="popupGroupInput" placeholder="https://t.me/..." />
             <label>WhatsApp Group Link</label><input type="text" id="popupWaInput" placeholder="https://chat.whatsapp.com/..." />
             <div style="display:flex; gap:8px;">
               <button class="btn" onclick="savePopupNotice()">ঘোষণা সেভ করুন</button>
@@ -939,6 +956,60 @@
             <button class="btn" onclick="createGiftCode()">কোড তৈরি করুন</button>
           </div>
           <div id="adminGiftList"></div>
+        </div>
+
+        <div id="atab-theme" class="atab" style="display:none;">
+          <h3 style="margin-bottom:10px;">Website Color & Theme Editor</h3>
+          <div style="background:#fff; padding:14px; border-radius:12px;">
+            <div class="theme-preview">
+              <div>
+                <div style="font-weight:800; font-size:1rem;">Live Theme Preview</div>
+                <div style="font-size:0.78rem; opacity:0.9;">Topbar, Button, Wallet, Modal সব জায়গায় কাজ করবে</div>
+              </div>
+              <span style="background:#fff; color:var(--primary-dark); padding:5px 12px; border-radius:999px; font-weight:800; font-size:0.78rem;">Active</span>
+            </div>
+
+            <label>Quick Presets</label>
+            <div class="preset-grid">
+              <button type="button" class="preset-btn" onclick="applyThemePreset('#6d28d9','#4c1d95','#7c3aed','#f3e8ff','#f5f3ff')"><span class="preset-dot" style="background:#6d28d9;"></span>Purple</button>
+              <button type="button" class="preset-btn" onclick="applyThemePreset('#7e22ce','#581c87','#9333ea','#faf5ff','#faf5ff')"><span class="preset-dot" style="background:#7e22ce;"></span>Violet</button>
+              <button type="button" class="preset-btn" onclick="applyThemePreset('#a21caf','#701a75','#c026d3','#fdf4ff','#fdf4ff')"><span class="preset-dot" style="background:#a21caf;"></span>Magenta</button>
+              <button type="button" class="preset-btn" onclick="applyThemePreset('#4338ca','#312e81','#4f46e5','#eef2ff','#eef2ff')"><span class="preset-dot" style="background:#4338ca;"></span>Indigo</button>
+              <button type="button" class="preset-btn" onclick="applyThemePreset('#0f766e','#115e59','#0d9488','#f0fdfa','#f0fdfa')"><span class="preset-dot" style="background:#0f766e;"></span>Teal</button>
+              <button type="button" class="preset-btn" onclick="applyThemePreset('#16a34a','#14532d','#22c55e','#f0fdf4','#f0fdf4')"><span class="preset-dot" style="background:#16a34a;"></span>Green</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div>
+                <label>Primary Color</label>
+                <input type="color" id="themePrimaryPicker" oninput="syncThemeFromInputs()" />
+                <input type="text" id="themePrimaryHex" oninput="syncThemeFromHex()" placeholder="#6d28d9" />
+              </div>
+              <div>
+                <label>Dark Shade</label>
+                <input type="color" id="themeDarkPicker" oninput="syncThemeFromInputs()" />
+                <input type="text" id="themeDarkHex" oninput="syncThemeFromHex()" placeholder="#4c1d95" />
+              </div>
+              <div>
+                <label>Accent Color</label>
+                <input type="color" id="themeAccentPicker" oninput="syncThemeFromInputs()" />
+                <input type="text" id="themeAccentHex" oninput="syncThemeFromHex()" placeholder="#7c3aed" />
+              </div>
+              <div>
+                <label>Page Background</label>
+                <input type="color" id="themePageBgPicker" oninput="syncThemeFromInputs()" />
+                <input type="text" id="themePageBgHex" oninput="syncThemeFromHex()" placeholder="#f5f3ff" />
+              </div>
+            </div>
+
+            <label>Light Tint Color</label>
+            <input type="text" id="themeLightHex" oninput="syncThemeFromHex()" placeholder="#f3e8ff" />
+
+            <div style="display:flex; gap:8px; margin-top:6px;">
+              <button class="btn" type="button" onclick="saveThemeConfig()">Theme সেভ করুন</button>
+              <button class="btn btn-dark btn-sm" type="button" onclick="applyThemePreset('#6d28d9','#4c1d95','#7c3aed','#f3e8ff','#f5f3ff')">Reset Purple</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -984,11 +1055,22 @@
     const MIN_WITHDRAW = 110;
     const WITHDRAW_FEE_RATE = 0.05;
     const SESSION_KEY = "ty_session_uid";
+    const THEME_STORAGE_KEY = "ty_theme_config";
+
+    const DEFAULT_THEME = {
+      primary: "#6d28d9",
+      primaryDark: "#4c1d95",
+      accent: "#7c3aed",
+      primaryLight: "#f3e8ff",
+      pageBg: "#f5f3ff"
+    };
+    let themeConfig = { ...DEFAULT_THEME };
 
     const DEFAULT_POPUP_NOTICE = {
       title: "ঘোষণা",
       body: "🎉 Toyota-এ আপনাকে স্বাগতম!\n🎁 সাইন-আপ বোনাস: ৳100!\n⏱️ প্রোডাক্ট কিনলেই ২৪ ঘণ্টা পর অটো আয় জমা হবে।\n💰 সর্বনিম্ন উত্তোলন: ৳110\n📉 উত্তোলন চার্জ: 5%",
       telegramUrl: "https://t.me/+XUwiuE7Tw-0zMGI1",
+      telegramGroupUrl: "https://t.me/+XUwiuE7Tw-0zMGI1",
       whatsappUrl: "https://chat.whatsapp.com/KpJHPyN1t1uAgnH1nOlktP?s=cl&p=a&iam=2"
     };
 
@@ -1078,6 +1160,64 @@
       showToast('কপি হয়েছে: ' + text);
     }
 
+    /* THEME EDITOR */
+    function applyThemeToDom(cfg) {
+      const merged = { ...DEFAULT_THEME, ...(cfg || {}) };
+      themeConfig = merged;
+      const root = document.documentElement.style;
+      root.setProperty("--primary", merged.primary);
+      root.setProperty("--primary-dark", merged.primaryDark);
+      root.setProperty("--accent", merged.accent);
+      root.setProperty("--primary-light", merged.primaryLight);
+      root.setProperty("--page-bg", merged.pageBg);
+      try { localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(merged)); } catch (e) {}
+      fillThemeEditorInputs(merged);
+    }
+    function fillThemeEditorInputs(cfg) {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal("themePrimaryPicker", cfg.primary); setVal("themePrimaryHex", cfg.primary);
+      setVal("themeDarkPicker", cfg.primaryDark); setVal("themeDarkHex", cfg.primaryDark);
+      setVal("themeAccentPicker", cfg.accent); setVal("themeAccentHex", cfg.accent);
+      setVal("themePageBgPicker", cfg.pageBg); setVal("themePageBgHex", cfg.pageBg);
+      setVal("themeLightHex", cfg.primaryLight);
+    }
+    function applyThemePreset(primary, primaryDark, accent, primaryLight, pageBg) {
+      applyThemeToDom({ primary, primaryDark, accent, primaryLight, pageBg });
+    }
+    function syncThemeFromInputs() {
+      applyThemeToDom({
+        primary: document.getElementById("themePrimaryPicker").value,
+        primaryDark: document.getElementById("themeDarkPicker").value,
+        accent: document.getElementById("themeAccentPicker").value,
+        pageBg: document.getElementById("themePageBgPicker").value,
+        primaryLight: document.getElementById("themeLightHex").value || DEFAULT_THEME.primaryLight
+      });
+    }
+    function syncThemeFromHex() {
+      const validHex = (v, fb) => /^#[0-9a-fA-F]{6}$/.test(v.trim()) ? v.trim() : fb;
+      applyThemeToDom({
+        primary: validHex(document.getElementById("themePrimaryHex").value, themeConfig.primary),
+        primaryDark: validHex(document.getElementById("themeDarkHex").value, themeConfig.primaryDark),
+        accent: validHex(document.getElementById("themeAccentHex").value, themeConfig.accent),
+        pageBg: validHex(document.getElementById("themePageBgHex").value, themeConfig.pageBg),
+        primaryLight: validHex(document.getElementById("themeLightHex").value, themeConfig.primaryLight)
+      });
+    }
+    async function loadThemeConfig() {
+      try {
+        const localSaved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (localSaved) applyThemeToDom(JSON.parse(localSaved));
+      } catch (e) {}
+      const remote = await dbGet("themeConfig");
+      if (remote && typeof remote === "object") applyThemeToDom(remote);
+    }
+    async function saveThemeConfig() {
+      syncThemeFromHex();
+      const res = await dbSet("themeConfig", { ...themeConfig, updatedAt: Date.now() });
+      if (!res.ok) return showToast("Database Rules ব্লক করেছে (Local-এ সেভ হয়েছে)");
+      showToast("ওয়েবসাইটের কালার সেভ হয়েছে!");
+    }
+
     function generateUniqueSixDigitOtp(phone) {
       const buf = new Uint32Array(1);
       let otp = "";
@@ -1116,6 +1256,7 @@
     if (urlRef) document.getElementById('suRef').value = urlRef;
 
     async function loadPublicData() {
+      await loadThemeConfig();
       const dbProds = await dbGet('products');
       products = dbProds && Object.keys(dbProds).length ? dbProds : { ...DEFAULT_PRODUCTS };
       const dbNotice = await dbGet('popupNotice');
@@ -1167,6 +1308,8 @@
       document.getElementById('noticeTitle').textContent = popupNotice.title || 'ঘোষণা';
       document.getElementById('noticeBody').textContent = popupNotice.body || '';
       document.getElementById('noticeTgLink').href = popupNotice.telegramUrl || DEFAULT_POPUP_NOTICE.telegramUrl;
+      document.getElementById('noticeTgGroupLink').href =
+        popupNotice.telegramGroupUrl || popupNotice.telegramUrl || DEFAULT_POPUP_NOTICE.telegramGroupUrl;
       document.getElementById('noticeWaLink').href = popupNotice.whatsappUrl || DEFAULT_POPUP_NOTICE.whatsappUrl;
     }
     function openNoticeModal() { applyNoticeToModal(); document.getElementById('noticeModal').style.display = 'flex'; }
@@ -1666,7 +1809,7 @@
               <div>ওয়ালেট: <strong>${w.number || '-'}</strong></div>
               <div>মোট: <strong>৳${gross}</strong></div>
               <div>চার্জ (5%): <strong style="color:#dc2626;">৳${fee}</strong></div>
-              <div>হাতে পাবেন: <strong style="color:#6d28d9;">৳${net}</strong></div>
+              <div>হাতে পাবেন: <strong style="color:var(--primary);">৳${net}</strong></div>
             </div>
             <div class="wh-item-foot">
               <span><i class="fa-regular fa-clock"></i> ${formatWithdrawDate(w)} • ${w.id || ''}</span>
@@ -1794,7 +1937,7 @@
           <td>${u.phone}</td>
           <td>৳${u.balance}</td>
           <td><strong>${refCount} জন</strong></td>
-          <td><strong style="color:#6d28d9;">৳${Number(refAmount.toFixed(2))}</strong></td>
+          <td><strong style="color:var(--primary);">৳${Number(refAmount.toFixed(2))}</strong></td>
           <td>${u.frozen ? '<span class="badge badge-no">Frozen</span>' : '<span class="badge badge-ok">Active</span>'}</td>
         </tr>`;
       }).join('');
@@ -1809,16 +1952,28 @@
       document.getElementById('popupTitleInput').value = popupNotice.title || '';
       document.getElementById('popupBodyInput').value = popupNotice.body || '';
       document.getElementById('popupTgInput').value = popupNotice.telegramUrl || '';
+      document.getElementById('popupGroupInput').value = popupNotice.telegramGroupUrl || popupNotice.telegramUrl || '';
       document.getElementById('popupWaInput').value = popupNotice.whatsappUrl || '';
       document.getElementById('adminGiftList').innerHTML = gArr.map(g => `<div style="background:#fff; padding:10px; border-radius:10px; margin-bottom:8px; display:flex; justify-content:space-between;"><span><strong>${g.code}</strong> — ৳${g.amount}</span><span>Used: ${g.used || 0}/${g.limit}</span></div>`).join('');
+      fillThemeEditorInputs(themeConfig);
+    }
+
+    function readPopupInputs() {
+      return {
+        title: document.getElementById('popupTitleInput').value.trim() || 'ঘোষণা',
+        body: document.getElementById('popupBodyInput').value.trim(),
+        telegramUrl: document.getElementById('popupTgInput').value.trim() || DEFAULT_POPUP_NOTICE.telegramUrl,
+        telegramGroupUrl: document.getElementById('popupGroupInput').value.trim() || DEFAULT_POPUP_NOTICE.telegramGroupUrl,
+        whatsappUrl: document.getElementById('popupWaInput').value.trim() || DEFAULT_POPUP_NOTICE.whatsappUrl
+      };
     }
 
     async function savePopupNotice() {
-      const updated = { title: document.getElementById('popupTitleInput').value.trim() || 'ঘোষণা', body: document.getElementById('popupBodyInput').value.trim(), telegramUrl: document.getElementById('popupTgInput').value.trim() || DEFAULT_POPUP_NOTICE.telegramUrl, whatsappUrl: document.getElementById('popupWaInput').value.trim() || DEFAULT_POPUP_NOTICE.whatsappUrl, updatedAt: Date.now() };
+      const updated = { ...readPopupInputs(), updatedAt: Date.now() };
       await dbSet('popupNotice', updated); popupNotice = updated; showToast('ঘোষণা পপ-আপ সেভ হয়েছে!');
     }
     function previewPopupNotice() {
-      popupNotice = { title: document.getElementById('popupTitleInput').value.trim() || 'ঘোষণা', body: document.getElementById('popupBodyInput').value.trim(), telegramUrl: document.getElementById('popupTgInput').value.trim() || DEFAULT_POPUP_NOTICE.telegramUrl, whatsappUrl: document.getElementById('popupWaInput').value.trim() || DEFAULT_POPUP_NOTICE.whatsappUrl };
+      popupNotice = readPopupInputs();
       openNoticeModal();
     }
 
@@ -1911,7 +2066,8 @@
       setWithdrawHistoryFilter, openWithdrawHistory, closeWithdrawHistoryModal, openGiftModal, closeGiftModal,
       submitGiftCode, showAdminTab, savePopupNotice, previewPopupNotice, approveRecharge, rejectRecharge,
       approveWithdraw, rejectWithdraw, findUserToEdit, saveEditedUser, resetProductForm, saveProduct,
-      editProduct, deleteProduct, saveAnnouncement, editNews, createGiftCode
+      editProduct, deleteProduct, saveAnnouncement, editNews, createGiftCode,
+      applyThemePreset, syncThemeFromInputs, syncThemeFromHex, saveThemeConfig
     });
   </script>
 </body>
