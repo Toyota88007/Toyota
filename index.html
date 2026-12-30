@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toyota | Online Platform</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #0f7a44;
+      --primary-dark: #09522d;
+      --primary-light: #e6f5ed;
+      --accent: #16a34a;
+      --white: #ffffff;
+      --dark: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --bg-image: url('assets/bg-car.jpg');
+      --auth-banner-image: url('assets/auth-car.jpg');
+      --hero-banner-image: url('assets/hero-car.jpg');
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background-color: #f0fdf4;
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--dark);
+      padding-bottom: 78px;
+    }
+    body.no-bg { background-image: none !important; background-color: #f0fdf4 !important; }
+    body.auth-mode { padding-bottom: 0; }
+
+    /* 1% - 100% LOADING SCREEN */
+    #loaderScreen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(160deg, #063d21 0%, #0f7a44 55%, #09522d 100%);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      color: #ffffff; padding: 24px; text-align: center;
+    }
+    .loader-logo {
+      width: 116px; height: 116px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.92);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px; background: rgba(255,255,255,0.12);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28); overflow: hidden;
+    }
+    .loader-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .loader-title { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 4px; }
+    .loader-sub { font-size: 0.85rem; opacity: 0.9; margin-bottom: 22px; }
+    .loader-bar-wrap {
+      width: 100%; max-width: 280px; height: 12px;
+      background: rgba(255,255,255,0.22); border-radius: 999px;
+      overflow: hidden; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.25);
+    }
+    .loader-bar { width: 1%; height: 100%; background: linear-gradient(90deg, #86efac, #ffffff); border-radius: 999px; transition: width 0.05s linear; }
+    .loader-percent { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; }
+
+    .brand-logo-img {
+      width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid rgba(255,255,255,0.9); background: #fff; display: block;
+    }
+
+    /* AUTH SCREEN */
+    #authScreen {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #09522d 0%, #0f7a44 45%, #ecfdf5 100%);
+      display: none; justify-content: center; align-items: flex-start; padding: 18px 14px;
+    }
+    .auth-card { width: 100%; max-width: 440px; background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,0.18); }
+    .auth-top { background: #09522d; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .auth-brand { font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .lang-pill { background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; }
+
+    .auth-hero {
+      margin: 14px; border-radius: 16px;
+      background-image: var(--auth-banner-image);
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+      color: #fff; padding: 24px 16px; min-height: 136px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .auth-hero h2 { font-size: 1.35rem; margin-bottom: 4px; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
+    .auth-hero p { font-size: 0.82rem; font-weight: 600; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
+
+    .bonus-banner {
+      margin: 0 14px 14px; background: linear-gradient(135deg, #e6f5ed, #dcfce7);
+      border: 1px solid #86efac; border-radius: 14px; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .bonus-banner span { font-size: 0.82rem; color: #166534; font-weight: 700; display: block; }
+    .bonus-banner strong { font-size: 1.6rem; color: #09522d; }
+    .bonus-banner i { font-size: 2.2rem; color: #16a34a; }
+    .auth-form { padding: 0 16px 20px; }
+    .auth-label { font-size: 0.8rem; font-weight: 700; color: #1e293b; margin-bottom: 4px; display: block; }
+    .auth-input-wrap { position: relative; display: flex; align-items: center; margin-bottom: 12px; }
+    .auth-input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #1e3a34; color: #fff; font-size: 0.9rem; outline: none; }
+    .auth-input::placeholder { color: #cbd5e1; }
+    .eye-btn { position: absolute; right: 12px; color: #cbd5e1; cursor: pointer; }
+    .ref-badge { position: absolute; right: 8px; background: #16a34a; color: #fff; font-size: 0.7rem; padding: 3px 8px; border-radius: 12px; font-weight: 700; }
+    .auth-switch { text-align: center; margin-top: 12px; font-size: 0.85rem; color: #475569; }
+    .auth-switch a { color: var(--primary); font-weight: 800; cursor: pointer; text-decoration: none; }
+
+    /* MAIN APP */
+    #mainApp { display: none; }
+    .topbar {
+      position: sticky; top: 0; z-index: 50; background: rgba(15, 122, 68, 0.95);
+      backdrop-filter: blur(8px); color: #fff; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; }
+    .logout-btn { background: #fff; color: var(--primary-dark); border: none; padding: 6px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 12px; }
+    .glass-card {
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+      border: 1px solid rgba(15,122,68,0.18); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .hero-banner {
+      background-image: var(--hero-banner-image);
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+      color: #fff; border-radius: 16px; padding: 28px 16px; margin-bottom: 12px;
+      text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.15); min-height: 132px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .hero-banner h2 { font-size: 1.4rem; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
+    .hero-banner p { text-shadow: 0 2px 8px rgba(0,0,0,0.9); font-size: 0.88rem; font-weight: 600; margin-top: 4px; }
+
+    .quick-bar { background: #0f172a; color: #fff; border-radius: 14px; padding: 12px 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; text-align: center; }
+    .quick-item { cursor: pointer; font-size: 0.72rem; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .quick-icon { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+
+    .salary-card { background: linear-gradient(180deg, #0f7a44, #09522d); color: #fff; border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
+    .salary-tabs { display: grid; grid-template-columns: 1fr 1fr; background: rgba(0,0,0,0.35); }
+    .salary-tab { padding: 10px; text-align: center; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .salary-tab.active { background: var(--primary); text-decoration: underline; }
+    .salary-body { padding: 14px; }
+    .invite-pill { background: #0f172a; border-radius: 20px; padding: 6px 14px; font-size: 0.82rem; width: fit-content; margin: 0 auto 12px; }
+    .milestone-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; text-align: center; font-size: 0.68rem; }
+    .ms-box { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; padding: 6px 2px; }
+    .ms-box strong { display: block; color: #fde047; margin: 3px 0; font-size: 0.78rem; }
+    .ms-btn { background: #fff; color: var(--primary-dark); border: none; border-radius: 6px; padding: 3px 5px; font-size: 0.65rem; font-weight: 700; cursor: pointer; width: 100%; }
+
+    .cat-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; }
+    .cat-tab { white-space: nowrap; padding: 8px 14px; border-radius: 20px; background: #fff; font-size: 0.82rem; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; }
+    .cat-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .prod-card { background: rgba(255,255,255,0.95); border-radius: 14px; padding: 12px; margin-bottom: 12px; border: 1px solid rgba(15,122,68,0.2); }
+    .prod-top { display: flex; gap: 12px; margin-bottom: 10px; }
+    .prod-img { width: 86px; height: 86px; border-radius: 10px; background: #e2e8f0; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(15,122,68,0.18); }
+    .prod-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-info { flex: 1; font-size: 0.8rem; }
+    .prod-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .price-badge { background: var(--primary); color: #fff; padding: 3px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: 700; }
+    .prod-row { display: flex; justify-content: space-between; color: #334155; margin-bottom: 2px; }
+
+    /* MY PRODUCTS PAGE */
+    .mp-header { display: flex; align-items: center; justify-content: space-between; color: #fff; margin-bottom: 12px; text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
+    .mp-back { background: rgba(0,0,0,0.45); color: #fff; border: none; padding: 6px 12px; border-radius: 20px; font-weight: 700; cursor: pointer; font-size: 0.82rem; }
+    .mp-summary { background: rgba(9, 82, 45, 0.82); backdrop-filter: blur(8px); color: #fff; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.92rem; line-height: 1.8; }
+    .mp-summary-row { display: flex; justify-content: space-between; font-weight: 700; }
+    .mp-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .mp-tab { background: #fff; color: #334155; border: none; border-radius: 24px; padding: 10px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .mp-tab.active { background: #4d9a2a; color: #fff; }
+    .mp-card { background: #fff; border-radius: 16px; padding: 12px; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+    .mp-card-top { display: flex; gap: 12px; }
+    .mp-thumb { width: 102px; height: 102px; border-radius: 12px; overflow: hidden; flex-shrink: 0; background: #e2e8f0; }
+    .mp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mp-stats { flex: 1; font-size: 0.82rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .mp-stat-row { display: flex; justify-content: space-between; color: #334155; margin-bottom: 3px; }
+    .mp-stat-row strong { color: #0f172a; }
+    .mp-claim-btn { width: 100%; margin-top: 8px; padding: 10px; border: none; border-radius: 24px; font-weight: 700; font-size: 0.9rem; cursor: pointer; background: #16a34a; color: #fff; font-variant-numeric: tabular-nums; }
+    .mp-claim-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .mp-empty { text-align: center; color: #fff; font-weight: 700; padding: 24px; text-shadow: 0 2px 6px rgba(0,0,0,0.75); }
+
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-danger { background: var(--danger); }
+    .btn-dark { background: #0f172a; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; width: auto; }
+
+    .ticker { background: #0f172a; color: #fff; border-radius: 20px; padding: 6px 12px; font-size: 0.75rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; overflow: hidden; }
+    .ticker-badge { background: var(--primary); padding: 2px 8px; border-radius: 10px; font-weight: 700; white-space: nowrap; font-size: 0.68rem; }
+    .profile-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .avatar { width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--primary); background: #fff; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; }
+    .me-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin-bottom: 12px; }
+    .me-action-btn { cursor: pointer; font-size: 0.78rem; font-weight: 700; }
+    .me-circle { width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 5px; font-size: 1.15rem; }
+    .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .wallet-box { background: linear-gradient(135deg, #0f7a44, #16a34a); color: #fff; border-radius: 12px; padding: 12px; text-align: center; }
+    .wallet-box span { font-size: 0.75rem; opacity: 0.9; display: block; margin-bottom: 4px; }
+    .wallet-box strong { font-size: 1.15rem; }
+    .menu-list { background: var(--primary); border-radius: 14px; overflow: hidden; }
+    .menu-item { padding: 13px 14px; color: #fff; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.18); cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    .menu-item:last-child { border-bottom: none; }
+
+    /* PREMIUM WITHDRAW HISTORY UI */
+    .wh-shell {
+      max-width: 448px; margin: 4px auto 14px;
+      background: linear-gradient(170deg, #0a5831 0%, #073f23 100%);
+      border-radius: 24px; padding: 18px 16px 20px;
+      border: 1.5px solid rgba(187, 247, 208, 0.35);
+      box-shadow: 0 20px 44px rgba(6, 61, 33, 0.45); color: #f0fdf4;
+    }
+    .wh-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .wh-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .wh-icon-badge {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: linear-gradient(135deg, #22c55e, #15803d); color: #ffffff;
+      display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+    }
+    .wh-title { font-size: 1.18rem; font-weight: 800; color: #ffffff; line-height: 1.15; }
+    .wh-sub { font-size: 0.74rem; color: #bbf7d0; font-weight: 600; }
+    .wh-close {
+      width: 36px; height: 36px; border-radius: 12px;
+      border: 1px solid rgba(187, 247, 208, 0.35); background: rgba(255, 255, 255, 0.12);
+      color: #ffffff; font-size: 1.15rem; cursor: pointer;
+    }
+    .wh-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .wh-stat {
+      background: rgba(5, 36, 20, 0.72); border: 1px solid rgba(187, 247, 208, 0.2);
+      border-radius: 14px; padding: 10px 8px; text-align: center;
+    }
+    .wh-stat span { display: block; font-size: 0.68rem; color: #a7f3d0; font-weight: 600; margin-bottom: 3px; }
+    .wh-stat strong { font-size: 0.98rem; color: #ffffff; font-weight: 800; }
+    .wh-filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .wh-filter-btn {
+      padding: 7px 4px; border-radius: 999px;
+      border: 1px solid rgba(187, 247, 208, 0.25); background: rgba(5, 36, 20, 0.55);
+      color: #d1fae5; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .wh-filter-btn.active { background: #ffffff; color: #09522d; border-color: #ffffff; }
+    .wh-list { display: flex; flex-direction: column; gap: 10px; max-height: 430px; overflow-y: auto; padding-right: 2px; }
+    .wh-item {
+      background: rgba(255, 255, 255, 0.97); color: #0f172a;
+      border-radius: 16px; padding: 13px 14px; border-left: 5px solid #16a34a;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+    .wh-item.status-pending { border-left-color: #f59e0b; }
+    .wh-item.status-rejected { border-left-color: #ef4444; }
+    .wh-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .wh-method-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.75rem; font-weight: 800;
+      background: #e6f5ed; color: #09522d;
+    }
+    .wh-method-pill.bkash { background: #fdf2f8; color: #be185d; }
+    .wh-method-pill.nagad { background: #fff7ed; color: #c2410c; }
+    .wh-status { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .wh-status.Approved { background: #dcfce7; color: #166534; }
+    .wh-status.Pending { background: #fef3c7; color: #92400e; }
+    .wh-status.Rejected { background: #fee2e2; color: #991b1b; }
+    .wh-item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 0.8rem; color: #334155; }
+    .wh-item-grid strong { color: #0f172a; }
+    .wh-item-foot {
+      margin-top: 9px; padding-top: 8px; border-top: 1px dashed #cbd5e1;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.73rem; color: #64748b;
+    }
+    .wh-copy-btn {
+      border: 1px solid #bbf7d0; background: #f0fdf4; color: #09522d;
+      border-radius: 8px; padding: 3px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .wh-empty {
+      text-align: center; padding: 28px 16px; background: rgba(5, 36, 20, 0.55);
+      border: 1px dashed rgba(187, 247, 208, 0.35); border-radius: 16px;
+      color: #d1fae5; font-size: 0.88rem; font-weight: 600;
+    }
+
+    #withdrawHistoryModal {
+      display: none; position: fixed; inset: 0; z-index: 520;
+      background: rgba(2, 24, 13, 0.72); backdrop-filter: blur(5px);
+      justify-content: center; align-items: center; padding: 14px; overflow-y: auto;
+    }
+
+    /* GREEN GIFT CODE MODAL */
+    #giftModal {
+      display: none; position: fixed; inset: 0; z-index: 530;
+      background: rgba(2, 24, 13, 0.72); backdrop-filter: blur(5px);
+      justify-content: center; align-items: center; padding: 16px;
+    }
+    .gc-card {
+      width: 100%; max-width: 410px;
+      background: linear-gradient(165deg, #0b5d34 0%, #0f7a44 58%, #073f23 100%);
+      color: #f0fdf4; border-radius: 24px; padding: 20px 18px;
+      border: 1.5px solid rgba(187, 247, 208, 0.42);
+      box-shadow: 0 22px 52px rgba(6, 61, 33, 0.58);
+    }
+    .gc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .gc-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .gc-icon {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(187, 247, 208, 0.35);
+      display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: #bbf7d0;
+    }
+    .gc-sub { font-size: 0.74rem; color: #bbf7d0; font-weight: 600; }
+    .gc-title { font-size: 1.2rem; font-weight: 800; color: #ffffff; }
+    .gc-close {
+      width: 36px; height: 36px; border-radius: 12px;
+      border: 1px solid rgba(187, 247, 208, 0.35); background: rgba(255, 255, 255, 0.12);
+      color: #ffffff; font-size: 1.2rem; cursor: pointer;
+    }
+    .gc-label { display: block; font-size: 0.86rem; font-weight: 700; color: #ecfdf5; margin-bottom: 7px; }
+    .gc-input {
+      width: 100%; padding: 14px; border-radius: 14px; text-transform: uppercase;
+      border: 1.5px solid rgba(187, 247, 208, 0.45); background: rgba(5, 36, 20, 0.82);
+      color: #ffffff; font-size: 1rem; font-weight: 700; letter-spacing: 1px;
+      margin-bottom: 14px; outline: none;
+    }
+    .gc-input::placeholder { color: #a7f3d0; letter-spacing: normal; font-weight: 500; text-transform: none; }
+    .gc-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+    .gc-cancel {
+      padding: 13px; border-radius: 14px;
+      border: 1px solid rgba(187, 247, 208, 0.35); background: rgba(255, 255, 255, 0.12);
+      color: #ecfdf5; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    }
+    .gc-submit {
+      padding: 13px; border: none; border-radius: 14px;
+      background: #ffffff; color: #09522d; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+    }
+
+    /* DEPOSIT */
+    .dep-wrapper { max-width: 440px; margin: 0 auto; }
+    .dep-card { background: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(15,23,42,0.06); border: 1px solid #e2e8f0; }
+    .dep-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+    .dep-presets button { padding: 7px 4px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .dep-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .dep-tab { background: #fff; border: 2px solid #e2e8f0; border-radius: 14px; padding: 12px; font-weight: 800; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .dep-tab.active { border-color: #2563eb; background: #eff6ff; color: #0f172a; }
+    .badge-bkash { background: #e2136e; color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; }
+    .badge-nagad { background: #f97316; color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; }
+    .dep-steps { border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
+    .dep-step { padding: 13px 14px; border-bottom: 1px solid #eef2f7; display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; color: #0f172a; }
+    .dep-step:last-child { border-bottom: none; }
+    .blue-text { color: #2563eb; }
+    .copy-pill { border: 1px solid #cbd5e1; background: #fff; color: #1e293b; padding: 5px 12px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .trx-label { font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+    .trx-label span { color: #ef4444; }
+    .trx-input { border: 2px solid #93c5fd !important; border-radius: 14px !important; padding: 14px !important; font-size: 1rem !important; }
+    .submit-blue-btn { width: 100%; border: none; border-radius: 16px; padding: 15px; background: linear-gradient(180deg, #3b82f6, #2563eb); color: #fff; font-size: 1.05rem; font-weight: 800; cursor: pointer; box-shadow: 0 8px 18px rgba(37,99,235,0.25); }
+
+    /* WITHDRAW SHEET - GREEN THEME */
+    .wd-sheet {
+      max-width: 440px; margin: 4px auto 12px;
+      background: linear-gradient(170deg, #0b5d34 0%, #094828 100%);
+      color: #f0fdf4; border-radius: 24px; padding: 20px 18px 22px;
+      border: 1.5px solid rgba(187, 247, 208, 0.35);
+      box-shadow: 0 18px 42px rgba(6, 61, 33, 0.45);
+    }
+    .wd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .wd-title { font-size: 1.32rem; font-weight: 800; color: #ffffff; }
+    .wd-close {
+      width: 38px; height: 38px; border-radius: 12px;
+      border: 1px solid rgba(187, 247, 208, 0.35); background: rgba(255, 255, 255, 0.12);
+      color: #ecfdf5; font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wd-meta { font-size: 0.84rem; color: #bbf7d0; margin-bottom: 16px; font-weight: 600; }
+    .wd-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .wd-method-card {
+      background: rgba(6, 46, 26, 0.65); border: 1.5px solid rgba(187, 247, 208, 0.25);
+      border-radius: 16px; padding: 12px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .wd-method-card.active { border-color: #86efac; background: rgba(22, 163, 74, 0.28); box-shadow: 0 0 0 1px #86efac; }
+    .wd-method-name { font-size: 0.96rem; font-weight: 800; color: #ffffff; margin-bottom: 2px; }
+    .wd-method-num { font-size: 0.74rem; color: #bbf7d0; }
+    .wd-status-pill {
+      background: rgba(16, 185, 129, 0.2); border: 1px solid #6ee7b7;
+      color: #a7f3d0; font-size: 0.74rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    }
+    .wd-field-label { display: block; font-size: 0.88rem; font-weight: 700; color: #ecfdf5; margin-bottom: 7px; }
+    .wd-input {
+      width: 100%; padding: 14px; border-radius: 14px;
+      border: 1px solid rgba(187, 247, 208, 0.28); background: rgba(5, 36, 20, 0.78);
+      color: #ffffff; font-size: 0.96rem; margin-bottom: 14px; outline: none;
+    }
+    .wd-summary-box {
+      background: rgba(5, 36, 20, 0.78); border: 1px solid rgba(187, 247, 208, 0.22);
+      border-radius: 16px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    .wd-summary-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; color: #d1fae5; font-weight: 600; }
+    .wd-summary-row + .wd-summary-row { margin-top: 8px; }
+    .wd-fee-val { color: #fca5a5; font-weight: 800; }
+    .wd-net-val { color: #6ee7b7; font-weight: 800; }
+    .wd-submit-btn {
+      width: 100%; padding: 15px; border: none; border-radius: 16px;
+      background: #ffffff; color: #09522d; font-size: 1.04rem; font-weight: 800; cursor: pointer;
+    }
+
+    /* WELCOME NOTICE MODAL */
+    #noticeModal {
+      display: none; position: fixed; inset: 0; z-index: 500;
+      background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px);
+      justify-content: center; align-items: center; padding: 16px;
+    }
+    .notice-card {
+      width: 100%; max-width: 420px;
+      background: linear-gradient(165deg, #0b5d34 0%, #0f7a44 58%, #084225 100%);
+      color: #f0fdf4; border-radius: 22px; padding: 20px;
+      border: 1.5px solid rgba(187, 247, 208, 0.45);
+      box-shadow: 0 20px 50px rgba(6, 61, 33, 0.55);
+    }
+    .notice-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .notice-sub { font-size: 0.78rem; color: #bbf7d0; font-weight: 600; }
+    .notice-title { font-size: 1.35rem; font-weight: 800; color: #ffffff; margin-top: 2px; }
+    .notice-close {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.16);
+      color: #ffffff; font-size: 1.1rem; cursor: pointer;
+    }
+    .notice-body { font-size: 0.9rem; line-height: 1.65; color: #ecfdf5; white-space: pre-line; margin-bottom: 16px; max-height: 300px; overflow-y: auto; }
+    .notice-btn-tg {
+      display: block; width: 100%; text-align: center; text-decoration: none;
+      background: #ffffff; color: #09522d; font-weight: 800; font-size: 0.95rem;
+      padding: 13px; border-radius: 14px; margin-bottom: 10px;
+    }
+    .notice-btn-wa {
+      display: block; width: 100%; text-align: center; text-decoration: none;
+      background: #063d21; color: #ffffff; border: 1px solid #86efac;
+      font-weight: 800; font-size: 0.95rem; padding: 13px; border-radius: 14px;
+    }
+
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 10px; font-size: 0.9rem; }
+    label { font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 4px; color: #334155; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px; z-index: 60; box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-btn { text-align: center; font-size: 0.7rem; color: var(--muted); cursor: pointer; font-weight: 600; }
+    .nav-btn i { display: block; font-size: 1.15rem; margin-bottom: 3px; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* ADMIN PANEL */
+    #adminPanel { display: none; position: fixed; inset: 0; z-index: 100; background: #f1f5f9; overflow-y: auto; }
+    .admin-layout { display: flex; min-height: 100vh; }
+    .admin-sidebar { width: 68px; background: #0f172a; color: #fff; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0; }
+    .admin-side-btn { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #94a3b8; font-size: 1.1rem; }
+    .admin-side-btn.active { background: #2563eb; color: #fff; }
+    .admin-main { flex: 1; padding: 14px; overflow-x: hidden; }
+    .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-card { padding: 14px; border-radius: 14px; color: #fff; }
+    .stat-blue { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .stat-green { background: linear-gradient(135deg, #059669, #10b981); }
+    .stat-purple { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
+    .stat-orange { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .stat-card h3 { font-size: 1.5rem; margin-top: 4px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: #fff; border-radius: 10px; overflow: hidden; }
+    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 700; }
+    .badge { padding: 2px 7px; border-radius: 10px; font-size: 0.68rem; font-weight: 700; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-no { background: #fee2e2; color: #991b1b; }
+
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 0.82rem; z-index: 600; display: none; }
+  </style>
+</head>
+<body class="no-bg auth-mode">
+
+  <div class="toast" id="toast"></div>
+
+  <!-- PREMIUM WITHDRAW HISTORY MODAL -->
+  <div id="withdrawHistoryModal" onclick="if(event.target===this)closeWithdrawHistoryModal()">
+    <div id="whModalHost" style="width:100%;"></div>
+  </div>
+
+  <!-- GREEN GIFT CODE MODAL -->
+  <div id="giftModal" onclick="if(event.target===this)closeGiftModal()">
+    <div class="gc-card">
+      <div class="gc-head">
+        <div class="gc-title-wrap">
+          <div class="gc-icon"><i class="fa-solid fa-gift"></i></div>
+          <div>
+            <div class="gc-sub">Redeem bonus</div>
+            <div class="gc-title">গিফট কোড</div>
+          </div>
+        </div>
+        <button type="button" class="gc-close" onclick="closeGiftModal()" aria-label="Close">×</button>
+      </div>
+      <label class="gc-label" for="giftCodeInput">আপনার গিফট কোড লিখুন</label>
+      <input type="text" id="giftCodeInput" class="gc-input" placeholder="যেমন: TY500" onkeydown="if(event.key==='Enter')submitGiftCode()" />
+      <div class="gc-actions">
+        <button type="button" class="gc-cancel" onclick="closeGiftModal()">Cancel</button>
+        <button type="button" class="gc-submit" onclick="submitGiftCode()">Claim bonus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WELCOME NOTICE MODAL -->
+  <div id="noticeModal">
+    <div class="notice-card">
+      <div class="notice-head">
+        <div>
+          <div class="notice-sub">পরিচালনা নোটিফিকেশন</div>
+          <div class="notice-title" id="noticeTitle">ঘোষণা</div>
+        </div>
+        <button class="notice-close" onclick="closeNoticeModal()">×</button>
+      </div>
+      <div class="notice-body" id="noticeBody"></div>
+      <a id="noticeTgLink" class="notice-btn-tg" href="https://t.me/+XUwiuE7Tw-0zMGI1" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-telegram"></i> Telegram Channel
+      </a>
+      <a id="noticeWaLink" class="notice-btn-wa" href="https://chat.whatsapp.com/KpJHPyN1t1uAgnH1nOlktP?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-whatsapp"></i> WhatsApp Group
+      </a>
+    </div>
+  </div>
+
+  <!-- 1% - 100% LOADING SCREEN -->
+  <div id="loaderScreen">
+    <div class="loader-logo">
+      <img src="assets/logo.png" alt="Toyota Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\\'fa-solid fa-car-side\\' style=\\'font-size:2.6rem;\\'></i>';" />
+    </div>
+    <div class="loader-title">TOYOTA</div>
+    <div class="loader-sub">লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loaderBar"></div></div>
+    <div class="loader-percent" id="loaderPercent">1%</div>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div class="auth-brand">
+          <img class="brand-logo-img" src="assets/logo.png" alt="Logo" onerror="this.style.display='none';" />
+          TOYOTA
+        </div>
+        <div class="lang-pill"><i class="fa-solid fa-globe"></i> বাংলা</div>
+      </div>
+
+      <div class="auth-hero">
+        <h2>টয়োটা<br>মেম্বার হোন</h2>
+        <p>বিশ্বস্ত অটোমোবাইল ইনভেস্টমেন্ট ও উপার্জন প্ল্যাটফর্ম</p>
+      </div>
+
+      <div id="signupBox">
+        <div class="bonus-banner">
+          <div><span>নিবন্ধন বোনাস</span><strong>৳ 100</strong></div>
+          <i class="fa-solid fa-gift"></i>
+        </div>
+
+        <div class="auth-form">
+          <label class="auth-label">আপনার নাম</label>
+          <div class="auth-input-wrap"><input class="auth-input" type="text" id="suName" placeholder="যেমন: রাফি আহমেদ" style="margin:0;" /></div>
+
+          <label class="auth-label">ফোন নম্বর (বাংলাদেশ)</label>
+          <div class="auth-input-wrap"><input class="auth-input" type="text" id="suPhone" placeholder="+880 17XXXXXXXX" style="margin:0;" /></div>
+
+          <label class="auth-label">OTP কোড</label>
+          <div class="auth-input-wrap" style="gap:8px;">
+            <input class="auth-input" type="text" id="suOtp" placeholder="৬ সংখ্যার OTP" maxlength="6" style="margin:0; flex:1;" />
+            <button type="button" class="btn btn-sm" id="sendOtpBtn" onclick="sendAutoOtp()" style="width:auto; white-space:nowrap; padding:11px 14px; border-radius:12px;">Send</button>
+          </div>
+          <div id="otpStatusText" style="font-size:0.78rem; color:#15803d; font-weight:700; margin:-6px 0 10px;"></div>
+
+          <label class="auth-label">পাসওয়ার্ড</label>
+          <div class="auth-input-wrap">
+            <input class="auth-input" type="password" id="suPass" placeholder="আপনার পাসওয়ার্ড" style="margin:0;" />
+            <i class="fa-solid fa-eye eye-btn" onclick="togglePass('suPass')"></i>
+          </div>
+
+          <label class="auth-label">পাসওয়ার্ড নিশ্চিত করুন</label>
+          <div class="auth-input-wrap"><input class="auth-input" type="password" id="suPass2" placeholder="পাসওয়ার্ড পুনরায় লিখুন" style="margin:0;" /></div>
+
+          <label class="auth-label">আমন্ত্রণ কোড</label>
+          <div class="auth-input-wrap">
+            <input class="auth-input" type="text" id="suRef" placeholder="রেফারেল কোড (ঐচ্ছিক)" style="margin:0; padding-right:86px;" />
+            <span class="ref-badge">যুক্ত হয়েছে</span>
+          </div>
+
+          <button class="btn" onclick="handleSignup()">নিবন্ধন করুন (Sign Up)</button>
+          <div class="auth-switch">ইতিমধ্যে একাউন্ট আছে? <a onclick="switchAuth('login')">লগইন করুন</a></div>
+        </div>
+      </div>
+
+      <div id="loginBox" style="display:none;">
+        <div class="auth-form" style="padding-top:6px;">
+          <h3 style="color:var(--primary-dark); margin-bottom:12px; text-align:center;">লগইন করুন</h3>
+          <label class="auth-label">নম্বর বা email দিন</label>
+          <div class="auth-input-wrap"><input class="auth-input" type="text" id="liUser" placeholder="নম্বর বা email দিন" style="margin:0;" /></div>
+
+          <label class="auth-label">পাসওয়ার্ড</label>
+          <div class="auth-input-wrap">
+            <input class="auth-input" type="password" id="liPass" placeholder="আপনার পাসওয়ার্ড" style="margin:0;" />
+            <i class="fa-solid fa-eye eye-btn" onclick="togglePass('liPass')"></i>
+          </div>
+
+          <button class="btn" onclick="handleLogin()">লগইন করুন (Login)</button>
+          <div class="auth-switch">নতুন একাউন্ট খুলতে চান? <a onclick="switchAuth('signup')">নিবন্ধন করুন</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN USER APP -->
+  <div id="mainApp">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo-img" src="assets/logo.png" alt="Logo" onerror="this.style.display='none';" />
+        Toyota
+      </div>
+      <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> লগআউট</button>
+    </header>
+
+    <main class="container">
+      <!-- HOME -->
+      <section id="page-home" class="page active">
+        <div class="hero-banner">
+          <h2>Toyota Collection</h2>
+          <p>প্রিমিয়াম প্ল্যান, টিম কমিশন (১২%) এবং সাপ্তাহিক বোনাস</p>
+        </div>
+
+        <div class="quick-bar">
+          <div class="quick-item" onclick="openNoticeModal()"><div class="quick-icon"><i class="fa-brands fa-telegram"></i></div><span>Telegram</span></div>
+          <div class="quick-item" onclick="switchPage('teams')"><div class="quick-icon"><i class="fa-solid fa-envelope-open-text"></i></div><span>Invitation</span></div>
+          <div class="quick-item" onclick="showToast('অ্যাপ ডাউনলোড লিংক যুক্ত করুন')"><div class="quick-icon"><i class="fa-solid fa-download"></i></div><span>Download</span></div>
+          <div class="quick-item" onclick="openNoticeModal()"><div class="quick-icon"><i class="fa-solid fa-headset"></i></div><span>Online</span></div>
+        </div>
+
+        <div class="salary-card">
+          <div class="salary-tabs">
+            <div class="salary-tab active" onclick="toggleSalaryTab('salary', this)">Weekly Salary</div>
+            <div class="salary-tab" onclick="toggleSalaryTab('rule', this)">Rule</div>
+          </div>
+          <div class="salary-body" id="salaryContent">
+            <div class="invite-pill">Week Invitation <strong id="weekInvCount">0</strong> people</div>
+            <div class="milestone-row">
+              <div class="ms-box">3 জন<strong>৳280</strong><button class="ms-btn" onclick="showToast('৩ জন বৈধ রেফার লাগবে')">Receive</button></div>
+              <div class="ms-box">5 জন<strong>৳500</strong><button class="ms-btn" onclick="showToast('৫ জন বৈধ রেফার লাগবে')">Receive</button></div>
+              <div class="ms-box">10 জন<strong>৳1000</strong><button class="ms-btn" onclick="showToast('১০ জন বৈধ রেফার লাগবে')">Receive</button></div>
+              <div class="ms-box">16 জন<strong>৳1500</strong><button class="ms-btn" onclick="showToast('১৬ জন বৈধ রেফার লাগবে')">Receive</button></div>
+              <div class="ms-box">25 জন<strong>৳2500</strong><button class="ms-btn" onclick="showToast('২৫ জন বৈধ রেফার লাগবে')">Receive</button></div>
+            </div>
+          </div>
+          <div class="salary-body" id="ruleContent" style="display:none; font-size:0.82rem; line-height:1.5;">
+            • প্রতি সপ্তাহে আপনার রেফার লিংক থেকে নতুন বৈধ মেম্বার যুক্ত হলে Weekly Salary পাবেন।<br>
+            • প্রতিটি সফল ডিপোজিটের ওপর সরাসরি <strong>12% রেফারেল কমিশন</strong> পাবেন।
+          </div>
+        </div>
+
+        <div class="glass-card" style="text-align:center;">
+          <div style="background:#0f172a; color:#fff; border-radius:12px; padding:34px 16px;">
+            <i class="fa-solid fa-circle-play" style="font-size:2.4rem; color:#16a34a; margin-bottom:8px;"></i>
+            <div style="font-size:0.9rem; font-weight:700;">Toyota Promo Video</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCT -->
+      <section id="page-product" class="page">
+        <div class="cat-tabs">
+          <div class="cat-tab active" onclick="filterProd(this, 'ALL')">ALL</div>
+          <div class="cat-tab" onclick="filterProd(this, 'Bestselling Series')">Bestselling Series</div>
+          <div class="cat-tab" onclick="filterProd(this, 'Special Collection')">Special Collection</div>
+          <div class="cat-tab" onclick="filterProd(this, 'Classic')">Classic</div>
+        </div>
+        <div id="productList"></div>
+      </section>
+
+      <!-- MY PRODUCTS -->
+      <section id="page-myproducts" class="page">
+        <div class="mp-header">
+          <button class="mp-back" onclick="switchPage('me')">← Back</button>
+          <h3>My products</h3>
+          <span style="width:62px;"></span>
+        </div>
+
+        <div class="mp-summary">
+          <div class="mp-summary-row"><span>Income today</span><span id="mpToday">৳0</span></div>
+          <div class="mp-summary-row"><span>Total earnings</span><span id="mpTotal">৳0</span></div>
+        </div>
+
+        <div class="mp-tabs">
+          <button type="button" id="mpTabUnexpired" class="mp-tab active" onclick="setMyProdTab('unexpired')">Unexpired product</button>
+          <button type="button" id="mpTabExpired" class="mp-tab" onclick="setMyProdTab('expired')">Expired product</button>
+        </div>
+
+        <div id="myProductsList"></div>
+      </section>
+
+      <!-- MY TEAMS -->
+      <section id="page-teams" class="page">
+        <div class="glass-card">
+          <h3 style="margin-bottom:8px; color:var(--primary-dark);">আমার রেফারেল লিংক</h3>
+          <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">আপনার লিংক দিয়ে কেউ ডিপোজিট করলে আপনি <strong>12% কমিশন</strong> পাবেন।</p>
+          <input type="text" id="myRefLink" readonly />
+          <button class="btn" onclick="copyRef()"><i class="fa-solid fa-copy"></i> রেফার লিংক কপি করুন</button>
+        </div>
+
+        <div class="wallet-grid">
+          <div class="wallet-box"><span>মোট রেফারেল</span><strong id="teamTotalCount">0</strong></div>
+          <div class="wallet-box"><span>টিম কমিশন (12%)</span><strong id="teamCommText">৳0</strong></div>
+          <div class="wallet-box" style="background:#15803d;"><span>বৈধ মেম্বার</span><strong id="validCount">0</strong></div>
+          <div class="wallet-box" style="background:#475569;"><span>অবৈধ মেম্বার</span><strong id="invalidCount">0</strong></div>
+        </div>
+
+        <div class="glass-card"><h4 style="margin-bottom:8px;">বৈধ মেম্বার তালিকা</h4><div id="validList" style="font-size:0.82rem;"></div></div>
+        <div class="glass-card"><h4 style="margin-bottom:8px;">অবৈধ মেম্বার তালিকা</h4><div id="invalidList" style="font-size:0.82rem;"></div></div>
+      </section>
+
+      <!-- NEWS -->
+      <section id="page-news" class="page">
+        <h3 style="margin-bottom:10px; background:rgba(255,255,255,0.9); padding:8px 12px; border-radius:10px; color:var(--primary-dark);">
+          <i class="fa-solid fa-bullhorn"></i> অফিসিয়াল ঘোষণা (News)
+        </h3>
+        <div id="newsList"></div>
+      </section>
+
+      <!-- ME -->
+      <section id="page-me" class="page">
+        <div class="ticker"><span class="ticker-badge">● LIVE WITHDRAW</span><span>017****800 উত্তোলন করেছেন ৳1200</span></div>
+        <div class="glass-card">
+          <div class="profile-head">
+            <div class="avatar">TY</div>
+            <div>
+              <div style="font-weight:800; font-size:1.05rem;" id="mePhone"></div>
+              <div style="font-size:0.8rem; color:var(--muted);">ID: <span id="meUid"></span> • Code: <span id="meCode"></span></div>
+            </div>
+          </div>
+          <div class="me-actions">
+            <div class="me-action-btn" onclick="switchPage('deposit')"><div class="me-circle"><i class="fa-solid fa-arrow-up"></i></div>Recharge</div>
+            <div class="me-action-btn" onclick="switchPage('withdraw')"><div class="me-circle"><i class="fa-solid fa-arrow-down"></i></div>Withdraws</div>
+            <div class="me-action-btn" onclick="openWithdrawHistory()"><div class="me-circle"><i class="fa-solid fa-credit-card"></i></div>Funding details</div>
+          </div>
+        </div>
+
+        <div class="wallet-grid">
+          <div class="wallet-box"><span>Recharge wallet</span><strong id="wRecharge">৳0</strong></div>
+          <div class="wallet-box"><span>Balance wallet</span><strong id="wBalance">৳0</strong></div>
+          <div class="wallet-box"><span>Total earnings</span><strong id="wTotal">৳0</strong></div>
+          <div class="wallet-box"><span>Team income</span><strong id="wTeam">৳0</strong></div>
+          <div class="wallet-box"><span>Income today</span><strong id="wToday">৳0</strong></div>
+          <div class="wallet-box"><span>Yesterday's earnings</span><strong id="wYest">৳0</strong></div>
+        </div>
+
+        <div class="menu-list">
+          <div class="menu-item" onclick="switchPage('myproducts')"><span><i class="fa-solid fa-box"></i> My products</span><span id="myProdCount">0</span></div>
+          <div class="menu-item" onclick="openWithdrawHistory()"><span><i class="fa-solid fa-clock-rotate-left"></i> Withdraw history</span><i class="fa-solid fa-chevron-right"></i></div>
+          <div class="menu-item" onclick="openGiftModal()"><span><i class="fa-solid fa-gift"></i> Redeem bonus</span><i class="fa-solid fa-chevron-right"></i></div>
+          <div class="menu-item" onclick="openNoticeModal()"><span><i class="fa-solid fa-bullhorn"></i> ঘোষণা ও গ্রুপ</span><i class="fa-solid fa-chevron-right"></i></div>
+          <div class="menu-item" onclick="switchPage('teams')"><span><i class="fa-solid fa-qrcode"></i> Invitation & QR</span><i class="fa-solid fa-chevron-right"></i></div>
+        </div>
+      </section>
+
+      <!-- DEPOSIT -->
+      <section id="page-deposit" class="page">
+        <div class="dep-wrapper">
+          <button class="btn btn-dark btn-sm" style="margin-bottom:12px;" onclick="switchPage('me')">← ফিরে যান</button>
+          <div class="dep-card">
+            <label>ডিপোজিটের পরিমাণ (BDT)</label>
+            <input type="number" id="depAmount" value="1900" min="100" oninput="syncDepositUI()" />
+            <div class="dep-presets">
+              <button type="button" onclick="setDepAmount(1900)">৳1900</button>
+              <button type="button" onclick="setDepAmount(2900)">৳2900</button>
+              <button type="button" onclick="setDepAmount(6800)">৳6800</button>
+              <button type="button" onclick="setDepAmount(14200)">৳14200</button>
+            </div>
+          </div>
+          <div class="dep-tabs">
+            <button type="button" id="tab-bkash" class="dep-tab active" onclick="selectDepMethod('bKash')"><span class="badge-bkash">bKash</span> bKash</button>
+            <button type="button" id="tab-nagad" class="dep-tab" onclick="selectDepMethod('Nagad')"><span class="badge-nagad">নগদ</span> Nagad</button>
+          </div>
+          <div class="dep-card">
+            <div class="dep-steps">
+              <div class="dep-step"><span>• আপনার <strong id="instApp">bKash</strong> অ্যাপে যান</span></div>
+              <div class="dep-step"><span>• বেছে নিন: <strong class="blue-text">Send Money</strong></span></div>
+              <div class="dep-step"><span>• নম্বর লিখুন: <strong id="instNumber">01890773299</strong></span><button type="button" class="copy-pill" onclick="copyText(document.getElementById('instNumber').textContent)">কপি</button></div>
+              <div class="dep-step"><span>• পরিমাণ লিখুন: <strong class="blue-text"><span id="instAmount">1900</span> BDT</strong></span><button type="button" class="copy-pill" onclick="copyText(document.getElementById('instAmount').textContent)">কপি</button></div>
+              <div class="dep-step"><span>• এবার আপনার <strong id="instPinApp">bKash</strong> পিন দিয়ে নিশ্চিত করুন</span></div>
+            </div>
+            <label class="trx-label">ট্রানজেকশন আইডি দিন <span>*</span></label>
+            <input type="text" id="depTrx" class="trx-input" placeholder="যেমন: 8N7O02M4RB" />
+            <button type="button" class="submit-blue-btn" onclick="submitDeposit()">জমা দিন</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WITHDRAW -->
+      <section id="page-withdraw" class="page">
+        <div class="wd-sheet">
+          <div class="wd-head">
+            <h3 class="wd-title">উত্তোলন (Withdraw)</h3>
+            <button type="button" class="wd-close" onclick="switchPage('me')" aria-label="Close">×</button>
+          </div>
+          <div class="wd-meta">
+            ব্যালেন্স: <strong id="wdBalanceMeta">৳ 0</strong> • সর্বনিম্ন: <strong>৳ 110</strong> • চার্জ: <strong>5%</strong>
+          </div>
+          <div class="wd-methods">
+            <div class="wd-method-card active" id="wdCard-Nagad" onclick="selectWithdrawMethod('Nagad')">
+              <div><div class="wd-method-name">Nagad</div><div class="wd-method-num">01773170184</div></div>
+              <span class="wd-status-pill">চালু</span>
+            </div>
+            <div class="wd-method-card" id="wdCard-bKash" onclick="selectWithdrawMethod('bKash')">
+              <div><div class="wd-method-name">bKash</div><div class="wd-method-num">01890773299</div></div>
+              <span class="wd-status-pill">চালু</span>
+            </div>
+          </div>
+          <label class="wd-field-label" for="wdAmount">পরিমাণ (৳)</label>
+          <input type="number" id="wdAmount" class="wd-input" min="110" placeholder="যেমন: 500" oninput="updateWithdrawFeePreview()" />
+          <label class="wd-field-label" id="wdNumberLabel" for="wdNumber">Nagad ওয়ালেট নম্বর</label>
+          <input type="text" id="wdNumber" class="wd-input" placeholder="01XXXXXXXXX" />
+          <div class="wd-summary-box">
+            <div class="wd-summary-row"><span>উত্তোলন চার্জ (5%)</span><span class="wd-fee-val" id="wdFeePreview">৳ 0</span></div>
+            <div class="wd-summary-row"><span>হাতে পাবেন</span><span class="wd-net-val" id="wdNetPreview">৳ 0</span></div>
+          </div>
+          <button type="button" class="wd-submit-btn" onclick="submitWithdraw()">উত্তোলন করুন</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="nav-btn active" data-page="home" onclick="switchPage('home')"><i class="fa-solid fa-house"></i>Home</div>
+      <div class="nav-btn" data-page="product" onclick="switchPage('product')"><i class="fa-solid fa-layer-group"></i>Product</div>
+      <div class="nav-btn" data-page="teams" onclick="switchPage('teams')"><i class="fa-solid fa-users"></i>My teams</div>
+      <div class="nav-btn" data-page="news" onclick="switchPage('news')"><i class="fa-solid fa-newspaper"></i>News</div>
+      <div class="nav-btn" data-page="me" onclick="switchPage('me')"><i class="fa-solid fa-user"></i>Me</div>
+    </nav>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="adminPanel">
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="admin-side-btn active" onclick="showAdminTab('dash', this)" title="Dashboard"><i class="fa-solid fa-house"></i></div>
+        <div class="admin-side-btn" onclick="showAdminTab('users', this)" title="All Users"><i class="fa-solid fa-users"></i></div>
+        <div class="admin-side-btn" onclick="showAdminTab('recharge', this)" title="Recharge Requests"><i class="fa-solid fa-bolt"></i></div>
+        <div class="admin-side-btn" onclick="showAdminTab('withdraw', this)" title="Withdraw Requests"><i class="fa-solid fa-credit-card"></i></div>
+        <div class="admin-side-btn" onclick="showAdminTab('edituser', this)" title="Edit User"><i class="fa-solid fa-user-pen"></i></div>
+        <div class="admin-side-btn" onclick="showAdminTab('products', this)" title="Add/Edit Product"><i class="fa-solid fa-box-open"></i></div>
+        <div class="admin-side-btn" onclick="showAdminTab('news', this)" title="Announcements"><i class="fa-solid fa-bullhorn"></i></div>
+        <div class="admin-side-btn" onclick="showAdminTab('popup', this)" title="Popup Notice"><i class="fa-solid fa-window-restore"></i></div>
+        <div class="admin-side-btn" onclick="showAdminTab('gift', this)" title="Gift Codes"><i class="fa-solid fa-gift"></i></div>
+        <div class="admin-side-btn" onclick="logout()" style="margin-top:auto; background:#dc2626; color:#fff;"><i class="fa-solid fa-right-from-bracket"></i></div>
+      </aside>
+
+      <div class="admin-main">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div>
+            <h2>Admin Dashboard</h2>
+            <div id="adminAuthEmail" style="font-size:0.78rem; color:#475569;"></div>
+          </div>
+          <button class="btn btn-dark btn-sm" onclick="logout()">লগআউট</button>
+        </div>
+
+        <div id="atab-dash" class="atab">
+          <div class="admin-stats">
+            <div class="stat-card stat-blue"><span>Total Users</span><h3 id="statUsers">0</h3></div>
+            <div class="stat-card stat-green"><span>Recharge Requests</span><h3 id="statRech">0</h3></div>
+            <div class="stat-card stat-purple"><span>Withdraw Requests</span><h3 id="statWd">0</h3></div>
+            <div class="stat-card stat-orange"><span>Gift Codes</span><h3 id="statGift">0</h3></div>
+          </div>
+          <h4>Recent Recharge Requests</h4>
+          <div class="table-wrap" id="dashRecentTable" style="margin-top:8px;"></div>
+        </div>
+
+        <div id="atab-users" class="atab" style="display:none;"><h3 style="margin-bottom:10px;">All Users</h3><div class="table-wrap" id="allUsersTable"></div></div>
+        <div id="atab-recharge" class="atab" style="display:none;"><h3 style="margin-bottom:10px;">Recharge Requests</h3><div class="table-wrap" id="rechargeTable"></div></div>
+        <div id="atab-withdraw" class="atab" style="display:none;"><h3 style="margin-bottom:10px;">Withdraw Requests</h3><div class="table-wrap" id="withdrawTable"></div></div>
+
+        <div id="atab-edituser" class="atab" style="display:none;">
+          <h3 style="margin-bottom:10px;">Edit User</h3>
+          <input type="text" id="searchUserKey" placeholder="নম্বর অথবা UID লিখে সার্চ দিন" />
+          <button class="btn btn-sm" onclick="findUserToEdit()" style="margin-bottom:12px;">সার্চ করুন</button>
+          <div id="editUserBox" style="display:none; background:#fff; padding:14px; border-radius:12px;">
+            <input type="hidden" id="editUid" />
+            <label>ফোন নম্বর</label><input type="text" id="editPhone" />
+            <label>পাসওয়ার্ড</label><input type="text" id="editPass" />
+            <label>ব্যালেন্স (৳)</label><input type="number" id="editBalance" />
+            <label>একাউন্ট স্ট্যাটাস</label>
+            <select id="editFrozen"><option value="false">Active</option><option value="true">Frozen (ব্লক)</option></select>
+            <button class="btn" onclick="saveEditedUser()">আপডেট করুন</button>
+          </div>
+        </div>
+
+        <div id="atab-products" class="atab" style="display:none;">
+          <h3 style="margin-bottom:10px;">Add / Edit Product</h3>
+          <div style="background:#fff; padding:14px; border-radius:12px; margin-bottom:12px;">
+            <input type="hidden" id="prodEditId" />
+            <label>প্রোডাক্টের নাম</label><input type="text" id="prodName" placeholder="যেমন: Tools-2900" />
+            <label>ক্যাটাগরি</label>
+            <select id="prodCategory">
+              <option value="Bestselling Series">Bestselling Series</option>
+              <option value="Special Collection">Special Collection</option>
+              <option value="Classic">Classic</option>
+            </select>
+            <label>দাম (৳)</label><input type="number" id="prodPrice" placeholder="2900" />
+            <label>মেয়াদ (দিন)</label><input type="number" id="prodDays" placeholder="46" />
+            <label>দৈনিক আয় (৳)</label><input type="number" step="0.1" id="prodDaily" placeholder="197.2" />
+            <label>মোট আয় (৳)</label><input type="number" step="0.1" id="prodTotal" placeholder="9071.2" />
+            <label>কেনার লিমিট</label><input type="number" id="prodLimit" placeholder="3" />
+            <div style="display:flex; gap:8px;">
+              <button class="btn" onclick="saveProduct()">প্রোডাক্ট সেভ / আপডেট করুন</button>
+              <button class="btn btn-dark btn-sm" type="button" onclick="resetProductForm()">Clear</button>
+            </div>
+          </div>
+          <div id="adminProductList"></div>
+        </div>
+
+        <div id="atab-news" class="atab" style="display:none;">
+          <h3 style="margin-bottom:10px;">Announcement (News এ দেখাবে)</h3>
+          <div style="background:#fff; padding:14px; border-radius:12px; margin-bottom:12px;">
+            <input type="hidden" id="newsEditId" />
+            <label>শিরোনাম</label><input type="text" id="newsTitle" placeholder="ঘোষণার শিরোনাম" />
+            <label>বিস্তারিত</label><textarea id="newsBody" rows="3" placeholder="বিস্তারিত লিখুন"></textarea>
+            <button class="btn" onclick="saveAnnouncement()">পোস্ট / আপডেট করুন</button>
+          </div>
+          <div id="adminNewsList"></div>
+        </div>
+
+        <div id="atab-popup" class="atab" style="display:none;">
+          <h3 style="margin-bottom:10px;">Welcome Popup Notice Edit</h3>
+          <div style="background:#fff; padding:14px; border-radius:12px;">
+            <label>ঘোষণার শিরোনাম</label><input type="text" id="popupTitleInput" placeholder="ঘোষণা" />
+            <label>ঘোষণার বিস্তারিত লেখা</label><textarea id="popupBodyInput" rows="6" placeholder="ইউজার লগইন করলে যে ঘোষণা দেখবে..."></textarea>
+            <label>Telegram Channel Link</label><input type="text" id="popupTgInput" placeholder="https://t.me/..." />
+            <label>WhatsApp Group Link</label><input type="text" id="popupWaInput" placeholder="https://chat.whatsapp.com/..." />
+            <div style="display:flex; gap:8px;">
+              <button class="btn" onclick="savePopupNotice()">ঘোষণা সেভ করুন</button>
+              <button class="btn btn-dark btn-sm" type="button" onclick="previewPopupNotice()">Preview</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="atab-gift" class="atab" style="display:none;">
+          <h3 style="margin-bottom:10px;">Create Gift Code</h3>
+          <div style="background:#fff; padding:14px; border-radius:12px; margin-bottom:12px;">
+            <label>গিফট কোড</label><input type="text" id="gcCode" placeholder="যেমন: TY500" />
+            <label>টাকার পরিমাণ (৳)</label><input type="number" id="gcAmount" placeholder="100" />
+            <label>কতজন নিতে পারবে (Limit)</label><input type="number" id="gcLimit" placeholder="10" />
+            <button class="btn" onclick="createGiftCode()">কোড তৈরি করুন</button>
+          </div>
+          <div id="adminGiftList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const DB_URL = "https://toyota-fa835-default-rtdb.firebaseio.com";
+    const FIREBASE_WEB_CONFIG = {
+      apiKey: "AIzaSyB8UBLQVMKLOmG4D0-alRm0LbSOatwxB94",
+      authDomain: "toyota-fa835.firebaseapp.com",
+      databaseURL: DB_URL,
+      projectId: "toyota-fa835",
+      storageBucket: "toyota-fa835.firebasestorage.app",
+      messagingSenderId: "666224455787",
+      appId: "1:666224455787:web:ff07f989af746b805f012e",
+      measurementId: "G-CQG1GB3XQN"
+    };
+
+    const firebaseApp = initializeApp(FIREBASE_WEB_CONFIG);
+    const auth = getAuth(firebaseApp);
+    let adminIdToken = "";
+    let adminUser = null;
+
+    onAuthStateChanged(auth, async (user) => {
+      adminUser = user || null;
+      adminIdToken = user ? await user.getIdToken() : "";
+      if (user) {
+        document.getElementById('adminAuthEmail').textContent = `Signed in as: ${user.email}`;
+        if (document.getElementById('adminPanel').style.display === 'block') {
+          await loadAllData();
+          renderAdmin();
+        }
+      } else {
+        adminIdToken = "";
+        document.getElementById('adminAuthEmail').textContent = "";
+      }
+    });
+
+    const CLAIM_INTERVAL_MS = 24 * 60 * 60 * 1000;
+    const MIN_WITHDRAW = 110;
+    const WITHDRAW_FEE_RATE = 0.05;
+    const SESSION_KEY = "ty_session_uid";
+
+    const DEFAULT_POPUP_NOTICE = {
+      title: "ঘোষণা",
+      body: "🎉 Toyota-এ আপনাকে স্বাগতম!\n🎁 সাইন-আপ বোনাস: ৳100!\n⏱️ প্রোডাক্ট কিনলেই ২৪ ঘণ্টা পর অটো আয় জমা হবে।\n💰 সর্বনিম্ন উত্তোলন: ৳110\n📉 উত্তোলন চার্জ: 5%",
+      telegramUrl: "https://t.me/+XUwiuE7Tw-0zMGI1",
+      whatsappUrl: "https://chat.whatsapp.com/KpJHPyN1t1uAgnH1nOlktP?s=cl&p=a&iam=2"
+    };
+
+    const DEPOSIT_NUMBERS = { bKash: "01890773299", Nagad: "01773170184" };
+    let selectedDepMethod = "bKash";
+    let selectedWithdrawMethod = "Nagad";
+    let whFilter = "All";
+
+    /* UNIQUE AUTO-FILL SIGNUP OTP STATE */
+    let generatedSignupOtp = "";
+    let generatedOtpPhone = "";
+    let generatedOtpExpiresAt = 0;
+    const usedSignupOtps = new Set();
+
+    const CATEGORY_IMAGES = {
+      "Bestselling Series": "assets/prod-bestselling.jpg",
+      "Special Collection": "assets/prod-special.jpg",
+      "Classic": "assets/prod-classic.jpg"
+    };
+
+    const DEFAULT_PRODUCTS = {
+      P1: { id: 'P1', name: 'Tools-700', category: 'Classic', price: 700, days: 30, daily: 35, total: 1050, limit: 50 },
+      P2: { id: 'P2', name: 'Tools-1250', category: 'Classic', price: 1250, days: 30, daily: 65, total: 1950, limit: 30 },
+      P3: { id: 'P3', name: 'Tools-2900', category: 'Bestselling Series', price: 2900, days: 46, daily: 197.2, total: 9071.2, limit: 3 },
+      P4: { id: 'P4', name: 'Tools-6800', category: 'Bestselling Series', price: 6800, days: 48, daily: 489.6, total: 23500.8, limit: 3 },
+      P5: { id: 'P5', name: 'Tools-14200', category: 'Special Collection', price: 14200, days: 50, daily: 1050.8, total: 52540, limit: 3 }
+    };
+
+    let users = {}, recharges = {}, withdraws = {}, announcements = {}, giftCodes = {};
+    let products = { ...DEFAULT_PRODUCTS };
+    let popupNotice = { ...DEFAULT_POPUP_NOTICE };
+    let activeProductCategory = 'ALL';
+    let myProdTab = 'unexpired';
+    let currentUser = null;
+    let countdownInterval = null;
+    let autoClaimBusy = false;
+
+    function dbUrlWithAuth(path) {
+      const base = `${DB_URL}/${path}.json`;
+      if (adminIdToken) return `${base}?auth=${encodeURIComponent(adminIdToken)}`;
+      return base;
+    }
+
+    async function dbGet(path) {
+      try {
+        const res = await fetch(dbUrlWithAuth(path));
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) { return null; }
+    }
+    async function dbSet(path, data) {
+      return await fetch(dbUrlWithAuth(path), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    }
+    async function dbUpdate(path, data) {
+      return await fetch(dbUrlWithAuth(path), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    }
+    async function dbDelete(path) {
+      return await fetch(dbUrlWithAuth(path), { method: "DELETE" });
+    }
+    async function writeAuditLog(uid, action, details) {
+      const id = 'L' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      await dbSet(`auditLogs/${id}`, { uid, action, details, at: Date.now() });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2600);
+    }
+    function togglePass(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+    function switchAuth(mode) {
+      document.getElementById('signupBox').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('loginBox').style.display = mode === 'login' ? 'block' : 'none';
+    }
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+      showToast('কপি হয়েছে: ' + text);
+    }
+
+    function generateUniqueSixDigitOtp(phone) {
+      const buf = new Uint32Array(1);
+      let otp = "";
+      let attempts = 0;
+
+      do {
+        crypto.getRandomValues(buf);
+        const timeSalt = Number(String(Date.now() + Math.floor(performance.now() * 1000)).slice(-6));
+        const phoneSalt = phone.split("").reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 1000000, 0);
+        const mixed = ((buf[0] % 900000) + 100000 + timeSalt + phoneSalt) % 900000 + 100000;
+        otp = String(mixed).padStart(6, "0").slice(0, 6);
+        attempts += 1;
+      } while ((otp === generatedSignupOtp || usedSignupOtps.has(otp)) && attempts < 20);
+
+      return otp;
+    }
+
+    function sendAutoOtp() {
+      const phone = (document.getElementById('suPhone').value || '').trim();
+      if (!phone || phone.length < 10) {
+        return showToast('আগে সঠিক ফোন নম্বর দিন!');
+      }
+
+      const otp = generateUniqueSixDigitOtp(phone);
+      generatedSignupOtp = otp;
+      generatedOtpPhone = phone;
+      generatedOtpExpiresAt = Date.now() + 3 * 60 * 1000;
+
+      document.getElementById('suOtp').value = otp;
+      document.getElementById('otpStatusText').textContent = `✓ নতুন OTP বসে গেছে: ${otp}`;
+      showToast('ভিন্ন ৬ সংখ্যার OTP বসে গেছে!');
+    }
+
+    const urlRef = new URLSearchParams(location.search).get('ref');
+    if (urlRef) document.getElementById('suRef').value = urlRef;
+
+    async function loadPublicData() {
+      const dbProds = await dbGet('products');
+      products = dbProds && Object.keys(dbProds).length ? dbProds : { ...DEFAULT_PRODUCTS };
+      const dbNotice = await dbGet('popupNotice');
+      popupNotice = dbNotice ? { ...DEFAULT_POPUP_NOTICE, ...dbNotice } : { ...DEFAULT_POPUP_NOTICE };
+      announcements = (await dbGet('announcements')) || {};
+    }
+
+    async function loadAllData() {
+      await loadPublicData();
+      users = (await dbGet('users')) || {};
+      recharges = (await dbGet('recharges')) || {};
+      withdraws = (await dbGet('withdraws')) || {};
+      giftCodes = (await dbGet('giftCodes')) || {};
+    }
+
+    (function startLoader() {
+      let pct = 1;
+      const bar = document.getElementById('loaderBar');
+      const txt = document.getElementById('loaderPercent');
+      const timer = setInterval(() => {
+        pct += 1;
+        bar.style.width = pct + '%';
+        txt.textContent = pct + '%';
+        if (pct >= 100) {
+          clearInterval(timer);
+          setTimeout(async () => {
+            document.getElementById('loaderScreen').style.display = 'none';
+            await restoreSessionIfAny();
+          }, 120);
+        }
+      }, 20);
+    })();
+
+    async function restoreSessionIfAny() {
+      await loadPublicData();
+      const savedUid = localStorage.getItem(SESSION_KEY);
+      if (savedUid) {
+        const u = await dbGet(`users/${savedUid}`);
+        if (u && !u.frozen) {
+          currentUser = u;
+          await enterUserApp(true);
+          return;
+        }
+      }
+      document.getElementById('authScreen').style.display = 'flex';
+    }
+
+    function applyNoticeToModal() {
+      document.getElementById('noticeTitle').textContent = popupNotice.title || 'ঘোষণা';
+      document.getElementById('noticeBody').textContent = popupNotice.body || '';
+      document.getElementById('noticeTgLink').href = popupNotice.telegramUrl || DEFAULT_POPUP_NOTICE.telegramUrl;
+      document.getElementById('noticeWaLink').href = popupNotice.whatsappUrl || DEFAULT_POPUP_NOTICE.whatsappUrl;
+    }
+    function openNoticeModal() { applyNoticeToModal(); document.getElementById('noticeModal').style.display = 'flex'; }
+    function closeNoticeModal() { document.getElementById('noticeModal').style.display = 'none'; }
+
+    async function handleSignup() {
+      const name = document.getElementById('suName').value.trim();
+      const phone = document.getElementById('suPhone').value.trim();
+      const otpInput = (document.getElementById('suOtp').value || '').trim();
+      const pass = document.getElementById('suPass').value;
+      const pass2 = document.getElementById('suPass2').value;
+      const referredBy = document.getElementById('suRef').value.trim();
+
+      if (!name || !phone || !pass) return showToast('সব তথ্য পূরণ করুন');
+      if (!generatedSignupOtp || otpInput !== generatedSignupOtp || phone !== generatedOtpPhone) {
+        return showToast('আগে Send বাটনে চাপ দিয়ে সঠিক OTP নিন!');
+      }
+      if (Date.now() > generatedOtpExpiresAt) {
+        return showToast('OTP-এর মেয়াদ শেষ! আবার Send চাপুন।');
+      }
+      if (pass !== pass2) return showToast('পাসওয়ার্ড মেলেনি!');
+
+      const existing = await dbGet('users');
+      if (existing && Object.values(existing).find(u => u.phone === phone)) {
+        return showToast('এই নম্বর দিয়ে আগেই একাউন্ট খোলা হয়েছে!');
+      }
+
+      const uid = String(Math.floor(100000 + Math.random() * 900000));
+      const refCode = 'TY' + uid.slice(-4);
+      const newUser = {
+        uid, name, phone, pass, refCode,
+        referredBy: referredBy || null,
+        rechargeWallet: 0, balance: 100, totalEarnings: 100,
+        teamIncome: 0, today: 0, yesterday: 0, frozen: false,
+        createdAt: Date.now(), products: []
+      };
+
+      const res = await dbSet(`users/${uid}`, newUser);
+      if (!res.ok) return showToast('Database Rules ব্লক করেছে (Backend/Auth প্রয়োজন)');
+
+      usedSignupOtps.add(generatedSignupOtp);
+      generatedSignupOtp = "";
+      generatedOtpPhone = "";
+      generatedOtpExpiresAt = 0;
+      document.getElementById('suOtp').value = "";
+      document.getElementById('otpStatusText').textContent = "";
+
+      await writeAuditLog(uid, 'SIGNUP', `Bonus 100 for ${phone}`);
+      currentUser = newUser;
+      localStorage.setItem(SESSION_KEY, uid);
+      showToast('অভিনন্দন! সাইন আপ বোনাস ৳100 পেয়েছেন।');
+      await enterUserApp(true);
+    }
+
+    async function handleLogin() {
+      const userKey = document.getElementById('liUser').value.trim();
+      const pass = document.getElementById('liPass').value;
+      if (!userKey || !pass) return showToast('তথ্য দিন');
+
+      if (userKey.includes('@')) {
+        try {
+          const cred = await signInWithEmailAndPassword(auth, userKey, pass);
+          adminUser = cred.user;
+          adminIdToken = await cred.user.getIdToken();
+          await loadAllData();
+          document.getElementById('authScreen').style.display = 'none';
+          document.getElementById('mainApp').style.display = 'none';
+          document.getElementById('adminPanel').style.display = 'block';
+          document.body.classList.add('no-bg', 'auth-mode');
+          document.getElementById('adminAuthEmail').textContent = `Signed in as: ${cred.user.email}`;
+          renderAdmin();
+          showToast('অ্যাডমিন প্যানেলে স্বাগতম!');
+        } catch (err) {
+          showToast('লগইন ব্যর্থ: ' + (err.message || 'ভুল তথ্য'));
+        }
+        return;
+      }
+
+      const allUsers = (await dbGet('users')) || {};
+      const u = Object.values(allUsers).find(x => x.phone === userKey && x.pass === pass);
+      if (!u) return showToast('নম্বর বা পাসওয়ার্ড ভুল!');
+      if (u.frozen) return showToast('আপনার একাউন্টটি ফ্রিজ করা হয়েছে!');
+      currentUser = u;
+      localStorage.setItem(SESSION_KEY, u.uid);
+      await enterUserApp(true);
+    }
+
+    async function enterUserApp(showPopup = false) {
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('adminPanel').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      document.body.classList.remove('no-bg', 'auth-mode');
+      syncDepositUI();
+      selectWithdrawMethod(selectedWithdrawMethod);
+      updateWithdrawFeePreview();
+      await processAutoClaims(true);
+      startMyProductTimer();
+      renderAll();
+      if (showPopup) openNoticeModal();
+    }
+
+    async function logout() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      closeNoticeModal();
+      closeWithdrawHistoryModal();
+      closeGiftModal();
+      if (countdownInterval) clearInterval(countdownInterval);
+      if (auth && adminUser) {
+        try { await signOut(auth); } catch (e) {}
+      }
+      adminIdToken = "";
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('adminPanel').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'flex';
+      document.body.classList.add('no-bg', 'auth-mode');
+    }
+
+    async function switchPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      if (page === 'deposit' || page === 'withdraw') document.body.classList.add('no-bg');
+      else document.body.classList.remove('no-bg');
+      if (page === 'withdraw') { selectWithdrawMethod(selectedWithdrawMethod); updateWithdrawFeePreview(); }
+      if (page === 'myproducts' && currentUser) await processAutoClaims(true);
+      renderAll();
+      if (page === 'home' && currentUser) openNoticeModal();
+    }
+
+    function toggleSalaryTab(tab, el) {
+      document.querySelectorAll('.salary-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('salaryContent').style.display = tab === 'salary' ? 'block' : 'none';
+      document.getElementById('ruleContent').style.display = tab === 'rule' ? 'block' : 'none';
+    }
+
+    function filterProd(el, category) {
+      document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      activeProductCategory = category;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const allProds = Object.values(products);
+      const filtered = activeProductCategory === 'ALL' ? allProds : allProds.filter(p => (p.category || 'Bestselling Series') === activeProductCategory);
+      const sorted = [...filtered].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      document.getElementById('productList').innerHTML = sorted.length
+        ? sorted.map(p => {
+            const cat = p.category || 'Bestselling Series';
+            const imgSrc = CATEGORY_IMAGES[cat] || CATEGORY_IMAGES['Bestselling Series'];
+            return `
+            <div class="prod-card">
+              <div class="prod-top">
+                <div class="prod-img"><img src="${imgSrc}" alt="${cat}" onerror="this.style.display='none';" /></div>
+                <div class="prod-info">
+                  <div class="prod-head"><span class="prod-title">${p.name}</span><span class="price-badge">Price: ৳${p.price}</span></div>
+                  <div class="prod-row"><span>Category</span><strong>${cat}</strong></div>
+                  <div class="prod-row"><span>Validity period</span><strong>${p.days} days</strong></div>
+                  <div class="prod-row"><span>Every 1 days</span><strong>৳${p.daily}</strong></div>
+                  <div class="prod-row"><span>Total earnings</span><strong>৳${p.total}</strong></div>
+                  <div class="prod-row"><span>Purchase limit</span><strong>${p.limit}</strong></div>
+                </div>
+              </div>
+              <button class="btn" onclick="joinProduct('${p.id}')">Join now</button>
+            </div>`;
+          }).join('')
+        : '<div class="glass-card">এই ক্যাটাগরিতে কোনো প্রোডাক্ট নেই</div>';
+    }
+
+    async function joinProduct(prodId) {
+      const p = products[prodId];
+      if (!p) return showToast('প্রোডাক্ট পাওয়া যায়নি');
+      const freshUser = await dbGet(`users/${currentUser.uid}`);
+      if (freshUser) currentUser = freshUser;
+      const currentBal = Number(currentUser.balance || 0);
+      if (currentBal < Number(p.price)) return showToast('পর্যাপ্ত ব্যালেন্স নেই! রিচার্জ করুন।');
+      const now = Date.now();
+      const nextBal = Number((currentBal - Number(p.price)).toFixed(2));
+      const existingProducts = Array.isArray(currentUser.products) ? currentUser.products : Object.values(currentUser.products || {});
+      existingProducts.push({
+        orderId: 'ORD' + now, prodId: p.id, name: p.name, category: p.category || 'Bestselling Series',
+        price: Number(p.price), daily: Number(p.daily), days: Number(p.days), total: Number(p.total),
+        claimedDays: 0, received: 0, purchasedAt: now, lastClaimAt: now
+      });
+      await dbUpdate(`users/${currentUser.uid}`, { balance: nextBal, products: existingProducts });
+      currentUser.balance = nextBal; currentUser.products = existingProducts;
+      showToast(p.name + ' চালু হয়েছে! ২৪ ঘণ্টা পরপর অটো আয় জমা হবে।');
+      renderAll();
+    }
+
+    function extractOrderTime(orderId, fallback) {
+      if (typeof orderId === 'string') {
+        const m = orderId.match(/(\d{10,})/);
+        if (m) { const t = Number(m[1]); if (Number.isFinite(t) && t > 0) return t; }
+      }
+      return fallback;
+    }
+    function toEpochMs(val, fallback) {
+      if (typeof val === 'number' && Number.isFinite(val) && val > 0) return val;
+      if (typeof val === 'string' && val.trim() !== '') {
+        const asNum = Number(val);
+        if (Number.isFinite(asNum) && asNum > 0) return asNum;
+        const parsed = Date.parse(val);
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      }
+      return fallback;
+    }
+    function normalizeOrder(item, idx = 0) {
+      const userCreated = toEpochMs(currentUser?.createdAt, Date.now() - CLAIM_INTERVAL_MS);
+      if (typeof item === 'string') {
+        const matched = Object.values(products).find(x => x.name === item) || Object.values(DEFAULT_PRODUCTS)[0];
+        const baseTs = extractOrderTime(item, userCreated);
+        return { _idx: idx, orderId: 'LEG' + idx, name: item, category: matched.category || 'Bestselling Series', price: Number(matched.price) || 0, daily: Number(matched.daily) || 0, days: Number(matched.days) || 30, total: Number(matched.total) || 0, claimedDays: 0, received: 0, purchasedAt: baseTs, lastClaimAt: baseTs };
+      }
+      const orderTs = extractOrderTime(item.orderId, userCreated);
+      const purchasedAt = toEpochMs(item.purchasedAt, orderTs);
+      const lastClaimAt = toEpochMs(item.lastClaimAt, purchasedAt);
+      return { ...item, _idx: idx, price: Number(item.price) || 0, daily: Number(item.daily) || 0, days: Number(item.days) || 30, total: Number(item.total) || 0, claimedDays: Number(item.claimedDays) || 0, received: Number(item.received) || 0, purchasedAt, lastClaimAt };
+    }
+
+    async function processAutoClaims(notifyUser = false) {
+      if (!currentUser || autoClaimBusy) return;
+      autoClaimBusy = true;
+      try {
+        const freshUser = await dbGet(`users/${currentUser.uid}`);
+        if (freshUser) currentUser = freshUser;
+        const raw = Array.isArray(currentUser.products) ? currentUser.products : Object.values(currentUser.products || {});
+        if (!raw.length) return;
+        const now = Date.now();
+        let changed = false, totalCredit = 0;
+        const updatedList = raw.map((item, idx) => {
+          const p = normalizeOrder(item, idx);
+          const remainingDays = Math.max(0, p.days - p.claimedDays);
+          let nextLastClaimAt = p.lastClaimAt, nextClaimedDays = p.claimedDays, nextReceived = p.received;
+          if (remainingDays > 0 && (now - p.lastClaimAt) >= CLAIM_INTERVAL_MS) {
+            const cycles = Math.min(remainingDays, Math.floor((now - p.lastClaimAt) / CLAIM_INTERVAL_MS));
+            if (cycles > 0) {
+              const credit = Number((cycles * p.daily).toFixed(2));
+              nextClaimedDays += cycles; nextReceived = Number((nextReceived + credit).toFixed(2));
+              nextLastClaimAt = p.lastClaimAt + (cycles * CLAIM_INTERVAL_MS);
+              totalCredit = Number((totalCredit + credit).toFixed(2)); changed = true;
+            }
+          }
+          const clean = { ...p, claimedDays: nextClaimedDays, received: nextReceived, lastClaimAt: nextLastClaimAt };
+          delete clean._idx;
+          return clean;
+        });
+        if (changed) {
+          const nextBal = Number((Number(currentUser.balance || 0) + totalCredit).toFixed(2));
+          const nextToday = Number((Number(currentUser.today || 0) + totalCredit).toFixed(2));
+          const nextTotal = Number((Number(currentUser.totalEarnings || 0) + totalCredit).toFixed(2));
+          await dbUpdate(`users/${currentUser.uid}`, { balance: nextBal, today: nextToday, totalEarnings: nextTotal, products: updatedList });
+          currentUser.balance = nextBal; currentUser.today = nextToday; currentUser.totalEarnings = nextTotal; currentUser.products = updatedList;
+          if (notifyUser) showToast(`২৪ ঘণ্টার অটো আয় ৳${totalCredit} একাউন্টে জমা হয়েছে!`);
+        } else {
+          currentUser.products = updatedList;
+        }
+      } finally { autoClaimBusy = false; }
+    }
+
+    function setMyProdTab(tab) {
+      myProdTab = tab;
+      document.getElementById('mpTabUnexpired').classList.toggle('active', tab === 'unexpired');
+      document.getElementById('mpTabExpired').classList.toggle('active', tab === 'expired');
+      renderMyProducts();
+    }
+
+    function formatCountdown(ms) {
+      const clamped = Math.max(0, Math.floor(ms));
+      const totalSec = Math.floor(clamped / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function updateClaimCountdowns() {
+      const now = Date.now();
+      let needAutoCredit = false;
+      document.querySelectorAll('[data-claim-idx]').forEach(btn => {
+        const deadline = Number(btn.getAttribute('data-deadline') || 0);
+        const isExpired = btn.getAttribute('data-expired') === '1';
+        const daily = btn.getAttribute('data-daily') || '0';
+        if (isExpired) { btn.disabled = true; btn.textContent = 'Expired'; return; }
+        const remainingMs = deadline - now;
+        btn.disabled = true;
+        if (remainingMs <= 0) { needAutoCredit = true; btn.textContent = `Auto Credit ৳${daily}...`; }
+        else btn.textContent = `Auto in ${formatCountdown(remainingMs)}`;
+      });
+      if (needAutoCredit && !autoClaimBusy) processAutoClaims(true).then(() => renderAll());
+    }
+
+    function startMyProductTimer() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        if (!currentUser) return;
+        const page = document.getElementById('page-myproducts');
+        if (page && page.classList.contains('active')) updateClaimCountdowns();
+      }, 1000);
+    }
+
+    function renderMyProducts() {
+      if (!currentUser) return;
+      document.getElementById('mpToday').textContent = '৳' + (currentUser.today || 0);
+      document.getElementById('mpTotal').textContent = '৳' + (currentUser.totalEarnings || 0);
+      const raw = Array.isArray(currentUser.products) ? currentUser.products : Object.values(currentUser.products || {});
+      currentUser.products = raw;
+      const filtered = raw.map((item, idx) => normalizeOrder(item, idx)).filter(p => myProdTab === 'expired' ? p.claimedDays >= p.days : p.claimedDays < p.days);
+      const container = document.getElementById('myProductsList');
+      if (!filtered.length) { container.innerHTML = `<div class="mp-empty">No more</div>`; return; }
+      const now = Date.now();
+      container.innerHTML = filtered.map(p => {
+        const imgSrc = CATEGORY_IMAGES[p.category] || CATEGORY_IMAGES['Bestselling Series'];
+        const isExpired = p.claimedDays >= p.days;
+        const deadline = p.lastClaimAt + CLAIM_INTERVAL_MS;
+        return `
+        <div class="mp-card">
+          <div class="mp-card-top">
+            <div class="mp-thumb"><img src="${imgSrc}" alt="${p.name}" onerror="this.style.display='none';" /></div>
+            <div class="mp-stats">
+              <div>
+                <div class="mp-stat-row"><span>Price</span><strong>৳${p.price}</strong></div>
+                <div class="mp-stat-row"><span>Every 1 days</span><strong>৳${p.daily}</strong></div>
+                <div class="mp-stat-row"><span>Validity period</span><strong>${p.claimedDays}/${p.days}</strong></div>
+                <div class="mp-stat-row"><span>Total earnings</span><strong>৳${p.total}</strong></div>
+                <div class="mp-stat-row"><span>Already Received</span><strong>৳${p.received}</strong></div>
+              </div>
+              <button class="mp-claim-btn" data-claim-idx="${p._idx}" data-deadline="${deadline}" data-expired="${isExpired ? '1' : '0'}" data-daily="${p.daily}" disabled>${isExpired ? 'Expired' : `Auto in ${formatCountdown(deadline - now)}`}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      updateClaimCountdowns();
+    }
+
+    function copyRef() {
+      const i = document.getElementById('myRefLink'); i.select();
+      navigator.clipboard?.writeText(i.value);
+      showToast('রেফার লিংক কপি হয়েছে!');
+    }
+
+    function renderTeams() {
+      if (!currentUser) return;
+      document.getElementById('myRefLink').value = location.origin + location.pathname + '?ref=' + currentUser.refCode;
+      const myRefs = Object.values(users).filter(u => u.referredBy === currentUser.refCode);
+      const valid = myRefs.filter(u => (u.rechargeWallet || 0) > 0);
+      const invalid = myRefs.filter(u => (u.rechargeWallet || 0) <= 0);
+      document.getElementById('teamTotalCount').textContent = myRefs.length;
+      document.getElementById('validCount').textContent = valid.length;
+      document.getElementById('invalidCount').textContent = invalid.length;
+      document.getElementById('weekInvCount').textContent = valid.length;
+      document.getElementById('teamCommText').textContent = '৳' + (currentUser.teamIncome || 0);
+      document.getElementById('validList').innerHTML = valid.length ? valid.map(u => `• ${u.phone} (ডিপোজিট: ৳${u.rechargeWallet})`).join('<br>') : 'কোনো বৈধ মেম্বার নেই';
+      document.getElementById('invalidList').innerHTML = invalid.length ? invalid.map(u => `• ${u.phone} (ডিপোজিট করেনি)`).join('<br>') : 'কোনো অবৈধ মেম্বার নেই';
+    }
+
+    function renderNews() {
+      const list = Object.values(announcements).reverse();
+      document.getElementById('newsList').innerHTML = list.length ? list.map(a => `
+        <div class="glass-card">
+          <div style="font-weight:800; color:var(--primary-dark); margin-bottom:4px;">${a.title}</div>
+          <p style="font-size:0.84rem; color:#334155; margin-bottom:6px;">${a.body}</p>
+          <span style="font-size:0.72rem; color:var(--muted);">${a.date || ''}</span>
+        </div>`).join('') : '<div class="glass-card">কোনো ঘোষণা নেই</div>';
+    }
+
+    function renderMe() {
+      if (!currentUser) return;
+      const bal = Number(currentUser.balance || 0);
+      document.getElementById('mePhone').textContent = currentUser.phone;
+      document.getElementById('meUid').textContent = currentUser.uid;
+      document.getElementById('meCode').textContent = currentUser.refCode;
+      document.getElementById('wRecharge').textContent = '৳' + (currentUser.rechargeWallet || 0);
+      document.getElementById('wBalance').textContent = '৳' + bal;
+      document.getElementById('wdBalanceMeta').textContent = '৳ ' + bal;
+      document.getElementById('wTotal').textContent = '৳' + (currentUser.totalEarnings || 0);
+      document.getElementById('wTeam').textContent = '৳' + (currentUser.teamIncome || 0);
+      document.getElementById('wToday').textContent = '৳' + (currentUser.today || 0);
+      document.getElementById('wYest').textContent = '৳' + (currentUser.yesterday || 0);
+      document.getElementById('myProdCount').textContent = (currentUser.products || []).length;
+    }
+
+    function selectDepMethod(method) {
+      selectedDepMethod = method;
+      document.getElementById('tab-bkash').classList.toggle('active', method === 'bKash');
+      document.getElementById('tab-nagad').classList.toggle('active', method === 'Nagad');
+      syncDepositUI();
+    }
+    function setDepAmount(val) { document.getElementById('depAmount').value = val; syncDepositUI(); }
+    function syncDepositUI() {
+      const amt = Number(document.getElementById('depAmount').value) || 0;
+      document.getElementById('instApp').textContent = selectedDepMethod;
+      document.getElementById('instPinApp').textContent = selectedDepMethod;
+      document.getElementById('instNumber').textContent = DEPOSIT_NUMBERS[selectedDepMethod];
+      document.getElementById('instAmount').textContent = amt;
+    }
+
+    async function submitDeposit() {
+      const amount = Number(document.getElementById('depAmount').value);
+      const trx = document.getElementById('depTrx').value.trim();
+      if (!amount || !trx) return showToast('পরিমাণ এবং ট্রানজেকশন আইডি দিন');
+      const id = 'R' + Date.now();
+      const obj = { id, uid: currentUser.uid, phone: currentUser.phone, method: selectedDepMethod, agentNumber: DEPOSIT_NUMBERS[selectedDepMethod], amount, trx, status: 'Pending' };
+      const res = await dbSet(`recharges/${id}`, obj);
+      if (!res.ok) return showToast('Database Rules ব্লক করেছে');
+      recharges[id] = obj;
+      document.getElementById('depTrx').value = '';
+      showToast(`${selectedDepMethod} রিচার্জ রিকোয়েস্ট জমা হয়েছে!`);
+      switchPage('me');
+    }
+
+    function selectWithdrawMethod(method) {
+      selectedWithdrawMethod = method;
+      document.getElementById('wdCard-Nagad').classList.toggle('active', method === 'Nagad');
+      document.getElementById('wdCard-bKash').classList.toggle('active', method === 'bKash');
+      document.getElementById('wdNumberLabel').textContent = `${method} ওয়ালেট নম্বর`;
+    }
+    function updateWithdrawFeePreview() {
+      const amt = Number(document.getElementById('wdAmount').value) || 0;
+      const fee = Number((amt * WITHDRAW_FEE_RATE).toFixed(2));
+      const net = Math.max(0, Number((amt - fee).toFixed(2)));
+      document.getElementById('wdFeePreview').textContent = `৳ ${fee}`;
+      document.getElementById('wdNetPreview').textContent = `৳ ${net}`;
+    }
+
+    async function submitWithdraw() {
+      const amount = Number(document.getElementById('wdAmount').value);
+      const number = document.getElementById('wdNumber').value.trim();
+      const method = selectedWithdrawMethod;
+      if (!amount || !number) return showToast('সব তথ্য সঠিকভাবে দিন');
+      if (amount < MIN_WITHDRAW) return showToast(`সর্বনিম্ন উত্তোলন ৳${MIN_WITHDRAW}!`);
+      const freshUser = await dbGet(`users/${currentUser.uid}`);
+      if (freshUser) currentUser = freshUser;
+      const userProducts = Array.isArray(currentUser.products)
+        ? currentUser.products
+        : Object.values(currentUser.products || {});
+      if (!userProducts.length) {
+        return showToast('প্রোডাক্ট কেনা ছাড়া উত্তোলন করা যাবে না! আগে একটি প্রোডাক্ট কিনুন।');
+      }
+      if (amount > Number(currentUser.balance || 0)) return showToast('পর্যাপ্ত ব্যালেন্স নেই');
+      const fee = Number((amount * WITHDRAW_FEE_RATE).toFixed(2));
+      const netAmount = Number((amount - fee).toFixed(2));
+      const id = 'W' + Date.now();
+      const obj = { id, uid: currentUser.uid, phone: currentUser.phone, method, number, amount, fee, netAmount, status: 'Pending', createdAt: Date.now() };
+      const res = await dbSet(`withdraws/${id}`, obj);
+      if (!res.ok) return showToast('Database Rules ব্লক করেছে');
+      withdraws[id] = obj;
+      document.getElementById('wdAmount').value = ''; document.getElementById('wdNumber').value = '';
+      updateWithdrawFeePreview();
+      showToast(`উত্তোলন রিকোয়েস্ট পাঠানো হয়েছে! (5% চার্জ: ৳${fee}, পাবেন: ৳${netAmount})`);
+      switchPage('me');
+    }
+
+    function formatWithdrawDate(w) {
+      const ts = Number(w.createdAt) || Number(String(w.id || '').replace(/\D/g, '')) || 0;
+      if (!ts) return 'সাম্প্রতিক';
+      return new Date(ts).toLocaleString('bn-BD', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+    function setWithdrawHistoryFilter(filter) { whFilter = filter; renderWithdrawHistoryModal(); }
+
+    function renderWithdrawHistoryModal() {
+      const host = document.getElementById('whModalHost');
+      if (!host || !currentUser) return;
+      const allMine = Object.values(withdraws)
+        .filter(w => w.uid === currentUser.uid)
+        .sort((a, b) => (Number(b.createdAt) || Number(String(b.id || '').replace(/\D/g, '')) || 0) - (Number(a.createdAt) || Number(String(a.id || '').replace(/\D/g, '')) || 0));
+      const totalGross = allMine.reduce((sum, w) => sum + Number(w.amount || 0), 0);
+      const totalNet = allMine.filter(w => w.status !== 'Rejected').reduce((sum, w) => sum + Number(w.netAmount ?? (Number(w.amount || 0) * 0.95)), 0);
+      const pendingCount = allMine.filter(w => w.status === 'Pending').length;
+      const filtered = whFilter === 'All' ? allMine : allMine.filter(w => w.status === whFilter);
+
+      const listHtml = filtered.length ? filtered.map(w => {
+        const method = w.method || 'Nagad', status = w.status || 'Pending';
+        const gross = Number(w.amount || 0);
+        const fee = Number(w.fee ?? (gross * WITHDRAW_FEE_RATE).toFixed(2));
+        const net = Number(w.netAmount ?? (gross - fee).toFixed(2));
+        const mClass = method.toLowerCase().includes('bkash') ? 'bkash' : 'nagad';
+        const sClass = status === 'Pending' ? 'status-pending' : (status === 'Rejected' ? 'status-rejected' : '');
+        return `
+          <div class="wh-item ${sClass}">
+            <div class="wh-item-head">
+              <span class="wh-method-pill ${mClass}"><i class="fa-solid fa-wallet"></i> ${method}</span>
+              <span class="wh-status ${status}">${status}</span>
+            </div>
+            <div class="wh-item-grid">
+              <div>ওয়ালেট: <strong>${w.number || '-'}</strong></div>
+              <div>মোট: <strong>৳${gross}</strong></div>
+              <div>চার্জ (5%): <strong style="color:#dc2626;">৳${fee}</strong></div>
+              <div>হাতে পাবেন: <strong style="color:#0f7a44;">৳${net}</strong></div>
+            </div>
+            <div class="wh-item-foot">
+              <span><i class="fa-regular fa-clock"></i> ${formatWithdrawDate(w)} • ${w.id || ''}</span>
+              <button type="button" class="wh-copy-btn" onclick="copyText('${w.number || ''}')">কপি</button>
+            </div>
+          </div>`;
+      }).join('') : `<div class="wh-empty"><i class="fa-solid fa-receipt" style="font-size:1.6rem;margin-bottom:6px;display:block;opacity:0.85;"></i>${whFilter === 'All' ? 'কোনো উত্তোলন হিস্টোরি নেই' : `${whFilter} ক্যাটাগরিতে কোনো রেকর্ড নেই`}</div>`;
+
+      host.innerHTML = `
+        <div class="wh-shell">
+          <div class="wh-top">
+            <div class="wh-title-wrap">
+              <div class="wh-icon-badge"><i class="fa-solid fa-clock-rotate-left"></i></div>
+              <div><div class="wh-title">Withdraw history</div><div class="wh-sub">মোট ${allMine.length}টি লেনদেন</div></div>
+            </div>
+            <button type="button" class="wh-close" onclick="closeWithdrawHistoryModal()" aria-label="Close">×</button>
+          </div>
+          <div class="wh-summary">
+            <div class="wh-stat"><span>মোট উত্তোলন</span><strong>৳${totalGross}</strong></div>
+            <div class="wh-stat"><span>মোট নেট</span><strong>৳${Number(totalNet.toFixed(2))}</strong></div>
+            <div class="wh-stat"><span>Pending</span><strong>${pendingCount}</strong></div>
+          </div>
+          <div class="wh-filters">
+            ${['All', 'Pending', 'Approved', 'Rejected'].map(f => `<button type="button" class="wh-filter-btn ${whFilter === f ? 'active' : ''}" onclick="setWithdrawHistoryFilter('${f}')">${f}</button>`).join('')}
+          </div>
+          <div class="wh-list">${listHtml}</div>
+        </div>`;
+    }
+
+    async function openWithdrawHistory() {
+      whFilter = 'All';
+      const freshWd = await dbGet('withdraws');
+      if (freshWd) withdraws = freshWd;
+      renderWithdrawHistoryModal();
+      document.getElementById('withdrawHistoryModal').style.display = 'flex';
+    }
+    function closeWithdrawHistoryModal() { document.getElementById('withdrawHistoryModal').style.display = 'none'; }
+
+    function openGiftModal() {
+      const input = document.getElementById('giftCodeInput');
+      if (input) input.value = '';
+      document.getElementById('giftModal').style.display = 'flex';
+      setTimeout(() => input?.focus(), 60);
+    }
+    function closeGiftModal() {
+      document.getElementById('giftModal').style.display = 'none';
+    }
+    async function submitGiftCode() {
+      const code = (document.getElementById('giftCodeInput').value || '').trim().toUpperCase();
+      if (!code) return showToast('গিফট কোড লিখুন!');
+      if (!currentUser?.uid) return showToast('আগে লগইন করুন!');
+
+      const allGifts = (await dbGet('giftCodes')) || {};
+      const g = allGifts[code];
+      if (!g) return showToast('ভুল গিফট কোড!');
+
+      const limit = Number(g.limit || 0);
+      const used = Number(g.used || 0);
+      if (limit > 0 && used >= limit) return showToast('এই কোডের লিমিট শেষ!');
+
+      const alreadyClaimed = await dbGet(`giftClaims/${code}/${currentUser.uid}`);
+      if (alreadyClaimed) return showToast('আপনি ইতিমধ্যে এই গিফট কোড ব্যবহার করেছেন!');
+
+      const freshUser = await dbGet(`users/${currentUser.uid}`);
+      if (freshUser) currentUser = freshUser;
+
+      const claimRes = await dbSet(`giftClaims/${code}/${currentUser.uid}`, true);
+      if (!claimRes.ok) return showToast('আপনি ইতিমধ্যে এই কোড ব্যবহার করেছেন বা Rules ব্লক করেছে!');
+
+      const nextUsed = used + 1;
+      const giftRes = await dbUpdate(`giftCodes/${code}`, { used: nextUsed });
+      if (!giftRes.ok) {
+        await dbDelete(`giftClaims/${code}/${currentUser.uid}`);
+        return showToast('Database Rules ব্লক করেছে (giftCodes)');
+      }
+
+      const amount = Number(g.amount || 0);
+      const nextBal = Number((Number(currentUser.balance || 0) + amount).toFixed(2));
+      const nextTotal = Number((Number(currentUser.totalEarnings || 0) + amount).toFixed(2));
+
+      await dbUpdate(`users/${currentUser.uid}`, { balance: nextBal, totalEarnings: nextTotal });
+      await writeAuditLog(currentUser.uid, 'GIFT_CLAIM', `${code} +${amount}`);
+
+      currentUser.balance = nextBal;
+      currentUser.totalEarnings = nextTotal;
+
+      closeGiftModal();
+      showToast('অভিনন্দন! ৳' + amount + ' বোনাস পেয়েছেন।');
+      renderAll();
+    }
+
+    /* ADMIN */
+    function showAdminTab(tab, el) {
+      document.querySelectorAll('.atab').forEach(t => t.style.display = 'none');
+      document.getElementById('atab-' + tab).style.display = 'block';
+      document.querySelectorAll('.admin-side-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      const uArr = Object.values(users), rArr = Object.values(recharges).reverse(), wArr = Object.values(withdraws).reverse(), gArr = Object.values(giftCodes), aArr = Object.values(announcements).reverse();
+      document.getElementById('statUsers').textContent = uArr.length;
+      document.getElementById('statRech').textContent = rArr.filter(r => r.status === 'Pending').length;
+      document.getElementById('statWd').textContent = wArr.filter(w => w.status === 'Pending').length;
+      document.getElementById('statGift').textContent = gArr.length;
+
+      const approvedRechargeByUid = {};
+      Object.values(recharges).forEach(r => {
+        if (r.status === 'Approved' && r.uid) {
+          approvedRechargeByUid[r.uid] = (approvedRechargeByUid[r.uid] || 0) + Number(r.amount || 0);
+        }
+      });
+
+      const usersRowsHtml = uArr.map(u => {
+        const refUsers = u.refCode ? uArr.filter(x => x.referredBy === u.refCode) : [];
+        const refCount = refUsers.length;
+        const refAmount = refUsers.reduce((sum, x) => {
+          const walletDep = Number(x.rechargeWallet || 0);
+          const approvedDep = Number(approvedRechargeByUid[x.uid] || 0);
+          return sum + Math.max(walletDep, approvedDep);
+        }, 0);
+        return `<tr>
+          <td>${u.uid}</td>
+          <td>${u.phone}</td>
+          <td>৳${u.balance}</td>
+          <td><strong>${refCount} জন</strong></td>
+          <td><strong style="color:#0f7a44;">৳${Number(refAmount.toFixed(2))}</strong></td>
+          <td>${u.frozen ? '<span class="badge badge-no">Frozen</span>' : '<span class="badge badge-ok">Active</span>'}</td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('allUsersTable').innerHTML = `<table><tr><th>UID</th><th>Phone</th><th>Balance</th><th>Referrals</th><th>Ref Deposit</th><th>Status</th></tr>${usersRowsHtml}</table>`;
+      const rHtml = `<table><tr><th>User</th><th>Method</th><th>Amount</th><th>TrxID</th><th>Action</th></tr>${rArr.map(r => `<tr><td>${r.phone}</td><td>${r.method || '-'}</td><td>৳${r.amount}</td><td>${r.trx}</td><td>${r.status === 'Pending' ? `<button class="btn btn-sm" onclick="approveRecharge('${r.id}')">Approve</button> <button class="btn btn-danger btn-sm" onclick="rejectRecharge('${r.id}')">Reject</button>` : `<span class="badge ${r.status === 'Approved' ? 'badge-ok' : 'badge-no'}">${r.status}</span>`}</td></tr>`).join('')}</table>`;
+      document.getElementById('rechargeTable').innerHTML = rHtml;
+      document.getElementById('dashRecentTable').innerHTML = rHtml;
+      document.getElementById('withdrawTable').innerHTML = `<table><tr><th>Number</th><th>Method</th><th>Amount</th><th>Net</th><th>Action</th></tr>${wArr.map(w => `<tr><td>${w.number}</td><td>${w.method}</td><td>৳${w.amount}</td><td>৳${w.netAmount || w.amount}</td><td>${w.status === 'Pending' ? `<button class="btn btn-sm" onclick="approveWithdraw('${w.id}')">Approve</button> <button class="btn btn-danger btn-sm" onclick="rejectWithdraw('${w.id}')">Reject</button>` : `<span class="badge ${w.status === 'Approved' ? 'badge-ok' : 'badge-no'}">${w.status}</span>`}</td></tr>`).join('')}</table>`;
+      renderAdminProducts();
+      document.getElementById('adminNewsList').innerHTML = aArr.map(a => `<div style="background:#fff; padding:10px; border-radius:10px; margin-bottom:8px;"><strong>${a.title}</strong><p style="font-size:0.8rem; color:#475569; margin:4px 0;">${a.body}</p><button class="btn btn-sm" onclick="editNews('${a.id}')">Edit</button></div>`).join('');
+      document.getElementById('popupTitleInput').value = popupNotice.title || '';
+      document.getElementById('popupBodyInput').value = popupNotice.body || '';
+      document.getElementById('popupTgInput').value = popupNotice.telegramUrl || '';
+      document.getElementById('popupWaInput').value = popupNotice.whatsappUrl || '';
+      document.getElementById('adminGiftList').innerHTML = gArr.map(g => `<div style="background:#fff; padding:10px; border-radius:10px; margin-bottom:8px; display:flex; justify-content:space-between;"><span><strong>${g.code}</strong> — ৳${g.amount}</span><span>Used: ${g.used || 0}/${g.limit}</span></div>`).join('');
+    }
+
+    async function savePopupNotice() {
+      const updated = { title: document.getElementById('popupTitleInput').value.trim() || 'ঘোষণা', body: document.getElementById('popupBodyInput').value.trim(), telegramUrl: document.getElementById('popupTgInput').value.trim() || DEFAULT_POPUP_NOTICE.telegramUrl, whatsappUrl: document.getElementById('popupWaInput').value.trim() || DEFAULT_POPUP_NOTICE.whatsappUrl, updatedAt: Date.now() };
+      await dbSet('popupNotice', updated); popupNotice = updated; showToast('ঘোষণা পপ-আপ সেভ হয়েছে!');
+    }
+    function previewPopupNotice() {
+      popupNotice = { title: document.getElementById('popupTitleInput').value.trim() || 'ঘোষণা', body: document.getElementById('popupBodyInput').value.trim(), telegramUrl: document.getElementById('popupTgInput').value.trim() || DEFAULT_POPUP_NOTICE.telegramUrl, whatsappUrl: document.getElementById('popupWaInput').value.trim() || DEFAULT_POPUP_NOTICE.whatsappUrl };
+      openNoticeModal();
+    }
+
+    async function approveRecharge(id) {
+      const r = recharges[id]; if (!r || r.status !== 'Pending') return;
+      await dbUpdate(`recharges/${id}`, { status: 'Approved' }); r.status = 'Approved';
+      const u = await dbGet(`users/${r.uid}`);
+      if (u) {
+        const nextRech = Number((Number(u.rechargeWallet || 0) + Number(r.amount)).toFixed(2));
+        const nextBal = Number((Number(u.balance || 0) + Number(r.amount)).toFixed(2));
+        await dbUpdate(`users/${u.uid}`, { rechargeWallet: nextRech, balance: nextBal });
+        users[u.uid] = { ...u, rechargeWallet: nextRech, balance: nextBal };
+      }
+      await writeAuditLog(r.uid, 'APPROVE_RECHARGE', `${r.id} +${r.amount}`);
+      showToast('রিচার্জ Approve হয়েছে!'); renderAdmin();
+    }
+    async function rejectRecharge(id) { if (recharges[id]) recharges[id].status = 'Rejected'; await dbUpdate(`recharges/${id}`, { status: 'Rejected' }); renderAdmin(); }
+    async function approveWithdraw(id) {
+      const w = withdraws[id]; if (!w || w.status !== 'Pending') return;
+      const u = await dbGet(`users/${w.uid}`);
+      if (!u || Number(u.balance || 0) < Number(w.amount)) return showToast('ইউজারের পর্যাপ্ত ব্যালেন্স নেই!');
+      const nextBal = Number((Number(u.balance || 0) - Number(w.amount)).toFixed(2));
+      await dbUpdate(`users/${u.uid}`, { balance: nextBal }); await dbUpdate(`withdraws/${id}`, { status: 'Approved' });
+      w.status = 'Approved'; users[u.uid] = { ...u, balance: nextBal };
+      await writeAuditLog(w.uid, 'APPROVE_WITHDRAW', `${w.id} -${w.amount}`);
+      showToast('উত্তোলন Approve হয়েছে!'); renderAdmin();
+    }
+    async function rejectWithdraw(id) { if (withdraws[id]) withdraws[id].status = 'Rejected'; await dbUpdate(`withdraws/${id}`, { status: 'Rejected' }); renderAdmin(); }
+
+    function findUserToEdit() {
+      const key = document.getElementById('searchUserKey').value.trim();
+      const u = Object.values(users).find(x => x.phone === key || x.uid === key);
+      if (!u) return showToast('ইউজার পাওয়া যায়নি');
+      document.getElementById('editUserBox').style.display = 'block';
+      document.getElementById('editUid').value = u.uid; document.getElementById('editPhone').value = u.phone;
+      document.getElementById('editPass').value = u.pass; document.getElementById('editBalance').value = u.balance;
+      document.getElementById('editFrozen').value = String(!!u.frozen);
+    }
+    async function saveEditedUser() {
+      const uid = document.getElementById('editUid').value;
+      const updates = { phone: document.getElementById('editPhone').value.trim(), pass: document.getElementById('editPass').value.trim(), balance: Number(document.getElementById('editBalance').value), frozen: document.getElementById('editFrozen').value === 'true' };
+      await dbUpdate(`users/${uid}`, updates); Object.assign(users[uid], updates);
+      showToast('ইউজারের তথ্য আপডেট হয়েছে!'); renderAdmin();
+    }
+
+    function resetProductForm() { ['prodEditId','prodName','prodPrice','prodDays','prodDaily','prodTotal','prodLimit'].forEach(id => document.getElementById(id).value = ''); document.getElementById('prodCategory').value = 'Bestselling Series'; }
+    async function saveProduct() {
+      const editId = document.getElementById('prodEditId').value, id = editId || ('P' + Date.now());
+      const obj = { id, name: document.getElementById('prodName').value.trim(), category: document.getElementById('prodCategory').value, price: Number(document.getElementById('prodPrice').value), days: Number(document.getElementById('prodDays').value), daily: Number(document.getElementById('prodDaily').value), total: Number(document.getElementById('prodTotal').value), limit: Number(document.getElementById('prodLimit').value) };
+      if (!obj.name || !obj.price || !obj.days || !obj.daily) return showToast('প্রোডাক্টের প্রয়োজনীয় তথ্য দিন');
+      await dbSet(`products/${id}`, obj); products[id] = obj; resetProductForm();
+      showToast(editId ? 'প্রোডাক্ট আপডেট হয়েছে!' : 'নতুন প্রোডাক্ট যোগ হয়েছে!'); renderAdminProducts(); renderProducts();
+    }
+    function editProduct(id) { const p = products[id]; if (!p) return; document.getElementById('prodEditId').value = p.id; document.getElementById('prodName').value = p.name; document.getElementById('prodCategory').value = p.category || 'Bestselling Series'; document.getElementById('prodPrice').value = p.price; document.getElementById('prodDays').value = p.days; document.getElementById('prodDaily').value = p.daily; document.getElementById('prodTotal').value = p.total; document.getElementById('prodLimit').value = p.limit; }
+    async function deleteProduct(id) { if (!confirm('ডিলিট করতে চান?')) return; await dbDelete(`products/${id}`); delete products[id]; showToast('ডিলিট হয়েছে!'); renderAdminProducts(); renderProducts(); }
+    function renderAdminProducts() {
+      const arr = Object.values(products).sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      document.getElementById('adminProductList').innerHTML = arr.length ? arr.map(p => `<div style="background:#fff; padding:12px; border-radius:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;"><div><strong>${p.name}</strong> <span class="badge badge-ok">${p.category || 'Series'}</span><div style="font-size:0.78rem; color:#475569; margin-top:3px;">দাম: ৳${p.price} • মেয়াদ: ${p.days} দিন • দৈনিক: ৳${p.daily} • লিমিট: ${p.limit}</div></div><div style="display:flex; gap:6px; flex-shrink:0;"><button class="btn btn-sm" onclick="editProduct('${p.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button></div></div>`).join('') : '<div style="background:#fff; padding:12px; border-radius:10px;">কোনো প্রোডাক্ট নেই</div>';
+    }
+
+    async function saveAnnouncement() {
+      const id = document.getElementById('newsEditId').value || ('N' + Date.now());
+      const obj = { id, title: document.getElementById('newsTitle').value.trim(), body: document.getElementById('newsBody').value.trim(), date: new Date().toLocaleDateString('bn-BD') };
+      if (!obj.title || !obj.body) return showToast('শিরোনাম ও বিস্তারিত দিন');
+      await dbSet(`announcements/${id}`, obj); announcements[id] = obj;
+      document.getElementById('newsEditId').value = ''; document.getElementById('newsTitle').value = ''; document.getElementById('newsBody').value = '';
+      showToast('Announcement সেভ হয়েছে!'); renderAdmin();
+    }
+    function editNews(id) { const a = announcements[id]; if (!a) return; document.getElementById('newsEditId').value = a.id; document.getElementById('newsTitle').value = a.title; document.getElementById('newsBody').value = a.body; }
+
+    async function createGiftCode() {
+      const code = document.getElementById('gcCode').value.trim().toUpperCase();
+      const amount = Number(document.getElementById('gcAmount').value), limit = Number(document.getElementById('gcLimit').value);
+      if (!code || !amount || !limit) return showToast('সব তথ্য পূরণ করুন');
+      const obj = { code, amount, limit, used: 0 };
+      await dbSet(`giftCodes/${code}`, obj); giftCodes[code] = obj;
+      document.getElementById('gcCode').value = ''; document.getElementById('gcAmount').value = ''; document.getElementById('gcLimit').value = '';
+      showToast('গিফট কোড তৈরি হয়েছে!'); renderAdmin();
+    }
+
+    function renderAll() { renderProducts(); renderMyProducts(); renderTeams(); renderNews(); renderMe(); }
+
+    Object.assign(window, {
+      togglePass, switchAuth, copyText, sendAutoOtp, openNoticeModal, closeNoticeModal, handleSignup, handleLogin, logout,
+      switchPage, toggleSalaryTab, filterProd, joinProduct, setMyProdTab, copyRef, selectDepMethod, setDepAmount,
+      syncDepositUI, submitDeposit, selectWithdrawMethod, updateWithdrawFeePreview, submitWithdraw,
+      setWithdrawHistoryFilter, openWithdrawHistory, closeWithdrawHistoryModal, openGiftModal, closeGiftModal,
+      submitGiftCode, showAdminTab, savePopupNotice, previewPopupNotice, approveRecharge, rejectRecharge,
+      approveWithdraw, rejectWithdraw, findUserToEdit, saveEditedUser, resetProductForm, saveProduct,
+      editProduct, deleteProduct, saveAnnouncement, editNews, createGiftCode
+    });
+  </script>
+</body>
+</html>
