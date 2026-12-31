@@ -718,8 +718,8 @@
           <div class="wallet-box" style="background:#475569;"><span>অবৈধ মেম্বার</span><strong id="invalidCount">0</strong></div>
         </div>
 
-        <div class="glass-card"><h4 style="margin-bottom:8px;">বৈধ মেম্বার তালিকা</h4><div id="validList" style="font-size:0.82rem;"></div></div>
-        <div class="glass-card"><h4 style="margin-bottom:8px;">অবৈধ মেম্বার তালিকা</h4><div id="invalidList" style="font-size:0.82rem;"></div></div>
+        <div class="glass-card"><h4 style="margin-bottom:8px; color:#4c1d95;">বৈধ মেম্বার তালিকা</h4><div id="validList" style="font-size:0.82rem;"></div></div>
+        <div class="glass-card"><h4 style="margin-bottom:8px; color:#991b1b;">অবৈধ মেম্বার তালিকা</h4><div id="invalidList" style="font-size:0.82rem;"></div></div>
       </section>
 
       <!-- NEWS -->
@@ -1054,6 +1054,7 @@
     const CLAIM_INTERVAL_MS = 24 * 60 * 60 * 1000;
     const MIN_WITHDRAW = 110;
     const WITHDRAW_FEE_RATE = 0.05;
+    const REF_COMMISSION_RATE = 0.12;
     const SESSION_KEY = "ty_session_uid";
     const THEME_STORAGE_KEY = "ty_theme_config";
 
@@ -1113,6 +1114,10 @@
       if (digits.startsWith('880') && digits.length > 10) digits = digits.slice(3);
       if (digits.startsWith('0') && digits.length === 11) digits = digits.slice(1);
       return digits;
+    }
+
+    function normalizeRefCode(raw) {
+      return String(raw || '').trim().toUpperCase();
     }
 
     function dbUrlWithAuth(path) {
@@ -1253,7 +1258,7 @@
     }
 
     const urlRef = new URLSearchParams(location.search).get('ref');
-    if (urlRef) document.getElementById('suRef').value = urlRef;
+    if (urlRef) document.getElementById('suRef').value = normalizeRefCode(urlRef);
 
     async function loadPublicData() {
       await loadThemeConfig();
@@ -1262,6 +1267,19 @@
       const dbNotice = await dbGet('popupNotice');
       popupNotice = dbNotice ? { ...DEFAULT_POPUP_NOTICE, ...dbNotice } : { ...DEFAULT_POPUP_NOTICE };
       announcements = (await dbGet('announcements')) || {};
+    }
+
+    async function loadTeamData() {
+      if (!currentUser) return;
+      const freshUsers = await dbGet('users');
+      if (freshUsers && typeof freshUsers === 'object') {
+        users = freshUsers;
+        if (freshUsers[currentUser.uid]) currentUser = freshUsers[currentUser.uid];
+      }
+      const freshRecharges = await dbGet('recharges');
+      if (freshRecharges && typeof freshRecharges === 'object') {
+        recharges = freshRecharges;
+      }
     }
 
     async function loadAllData() {
@@ -1322,7 +1340,7 @@
       const otpInput = (document.getElementById('suOtp').value || '').trim();
       const pass = document.getElementById('suPass').value;
       const pass2 = document.getElementById('suPass2').value;
-      const referredBy = document.getElementById('suRef').value.trim();
+      const referredBy = normalizeRefCode(document.getElementById('suRef').value);
 
       if (!name || !normPhone || normPhone.length < 10 || !pass) return showToast('সব তথ্য সঠিকভাবে পূরণ করুন');
       if (!generatedSignupOtp || otpInput !== generatedSignupOtp || normPhone !== generatedOtpPhone) {
@@ -1414,6 +1432,7 @@
       syncDepositUI();
       selectWithdrawMethod(selectedWithdrawMethod);
       updateWithdrawFeePreview();
+      await loadTeamData();
       await processAutoClaims(true);
       startMyProductTimer();
       renderAll();
@@ -1444,6 +1463,7 @@
       if (page === 'deposit' || page === 'withdraw') document.body.classList.add('no-bg');
       else document.body.classList.remove('no-bg');
       if (page === 'withdraw') { selectWithdrawMethod(selectedWithdrawMethod); updateWithdrawFeePreview(); }
+      if (page === 'teams' && currentUser) await loadTeamData();
       if (page === 'myproducts' && currentUser) await processAutoClaims(true);
       renderAll();
       if (page === 'home' && currentUser) openNoticeModal();
@@ -1664,17 +1684,43 @@
 
     function renderTeams() {
       if (!currentUser) return;
-      document.getElementById('myRefLink').value = location.origin + location.pathname + '?ref=' + currentUser.refCode;
-      const myRefs = Object.values(users).filter(u => u.referredBy === currentUser.refCode);
-      const valid = myRefs.filter(u => (u.rechargeWallet || 0) > 0);
-      const invalid = myRefs.filter(u => (u.rechargeWallet || 0) <= 0);
+      const myCode = normalizeRefCode(currentUser.refCode);
+      document.getElementById('myRefLink').value =
+        location.origin + location.pathname + '?ref=' + encodeURIComponent(myCode);
+
+      const approvedByUid = {};
+      Object.values(recharges || {}).forEach(r => {
+        if (r && r.status === 'Approved' && r.uid) {
+          approvedByUid[r.uid] = (approvedByUid[r.uid] || 0) + Number(r.amount || 0);
+        }
+      });
+
+      const myRefs = Object.values(users || {}).filter(
+        u => u && u.uid !== currentUser.uid && normalizeRefCode(u.referredBy) === myCode
+      );
+
+      const valid = [];
+      const invalid = [];
+
+      myRefs.forEach(u => {
+        const depAmt = Math.max(Number(u.rechargeWallet || 0), Number(approvedByUid[u.uid] || 0));
+        if (depAmt > 0 && !u.frozen) valid.push({ ...u, _depAmt: depAmt });
+        else invalid.push({ ...u, _depAmt: depAmt });
+      });
+
       document.getElementById('teamTotalCount').textContent = myRefs.length;
       document.getElementById('validCount').textContent = valid.length;
       document.getElementById('invalidCount').textContent = invalid.length;
       document.getElementById('weekInvCount').textContent = valid.length;
-      document.getElementById('teamCommText').textContent = '৳' + (currentUser.teamIncome || 0);
-      document.getElementById('validList').innerHTML = valid.length ? valid.map(u => `• ${u.phone} (ডিপোজিট: ৳${u.rechargeWallet})`).join('<br>') : 'কোনো বৈধ মেম্বার নেই';
-      document.getElementById('invalidList').innerHTML = invalid.length ? invalid.map(u => `• ${u.phone} (ডিপোজিট করেনি)`).join('<br>') : 'কোনো অবৈধ মেম্বার নেই';
+      document.getElementById('teamCommText').textContent = '৳' + Number(currentUser.teamIncome || 0);
+
+      document.getElementById('validList').innerHTML = valid.length
+        ? valid.map(u => `• ${u.phone} (UID: ${u.uid} • ডিপোজিট: ৳${u._depAmt})`).join('<br>')
+        : 'কোনো বৈধ মেম্বার নেই';
+
+      document.getElementById('invalidList').innerHTML = invalid.length
+        ? invalid.map(u => `• ${u.phone} (UID: ${u.uid} • ${u.frozen ? 'ফ্রিজড' : 'ডিপোজিট করেনি'})`).join('<br>')
+        : 'কোনো অবৈধ মেম্বার নেই';
     }
 
     function renderNews() {
@@ -1925,7 +1971,8 @@
       });
 
       const usersRowsHtml = uArr.map(u => {
-        const refUsers = u.refCode ? uArr.filter(x => x.referredBy === u.refCode) : [];
+        const uCode = normalizeRefCode(u.refCode);
+        const refUsers = uCode ? uArr.filter(x => normalizeRefCode(x.referredBy) === uCode) : [];
         const refCount = refUsers.length;
         const refAmount = refUsers.reduce((sum, x) => {
           const walletDep = Number(x.rechargeWallet || 0);
@@ -1986,6 +2033,30 @@
         const nextBal = Number((Number(u.balance || 0) + Number(r.amount)).toFixed(2));
         await dbUpdate(`users/${u.uid}`, { rechargeWallet: nextRech, balance: nextBal });
         users[u.uid] = { ...u, rechargeWallet: nextRech, balance: nextBal };
+
+        const refCode = normalizeRefCode(u.referredBy);
+        if (refCode && !r.referralCommissionPaid) {
+          const referrer = Object.values(users).find(x => normalizeRefCode(x.refCode) === refCode);
+          if (referrer && referrer.uid !== u.uid) {
+            const commission = Number((Number(r.amount || 0) * REF_COMMISSION_RATE).toFixed(2));
+            const nextRefBal = Number((Number(referrer.balance || 0) + commission).toFixed(2));
+            const nextRefTeam = Number((Number(referrer.teamIncome || 0) + commission).toFixed(2));
+            const nextRefTotal = Number((Number(referrer.totalEarnings || 0) + commission).toFixed(2));
+            await dbUpdate(`users/${referrer.uid}`, {
+              balance: nextRefBal,
+              teamIncome: nextRefTeam,
+              totalEarnings: nextRefTotal
+            });
+            await dbUpdate(`recharges/${id}`, { referralCommissionPaid: true, referralCommission: commission });
+            r.referralCommissionPaid = true;
+            users[referrer.uid] = {
+              ...referrer,
+              balance: nextRefBal,
+              teamIncome: nextRefTeam,
+              totalEarnings: nextRefTotal
+            };
+          }
+        }
       }
       await writeAuditLog(r.uid, 'APPROVE_RECHARGE', `${r.id} +${r.amount}`);
       showToast('রিচার্জ Approve হয়েছে!'); renderAdmin();
